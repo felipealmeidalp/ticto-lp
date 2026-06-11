@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { Container, SectionLabel } from "@/components/ui";
+import { SectionLabel } from "@/components/ui";
 import { galleryPhotos } from "@/config/gallery";
 
 /** Classes de span por foto (col/row), iguais ao arranjo bento do original. */
@@ -13,7 +13,7 @@ const SPAN = ["col-span-1 row-span-1", "col-span-2 row-span-2"] as const;
 export function Gallery() {
   return (
     <section id="galeria" className="bg-black py-10 md:py-[125px]">
-      <Container className="flex flex-col items-center gap-16">
+      <div className="mx-auto flex w-full max-w-[1520px] flex-col items-center gap-16 px-6 md:px-24">
         <div className="flex flex-col items-center gap-5">
           <SectionLabel>Galeria de fotos</SectionLabel>
           <h2 className="w-full max-w-[350px] text-center font-tomato text-[24px] font-bold leading-[115%] text-[#F7F7F7] md:max-w-[622px] md:text-[36px] md:leading-[46px]">
@@ -40,7 +40,7 @@ export function Gallery() {
             </div>
           ))}
         </div>
-      </Container>
+      </div>
     </section>
   );
 }
