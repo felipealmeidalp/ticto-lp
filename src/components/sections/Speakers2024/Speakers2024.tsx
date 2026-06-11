@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { Button, Container, SectionLabel } from "@/components/ui";
+import { Container, CTAButton, SectionLabel } from "@/components/ui";
 import {
   speakers2024Bottom,
   speakers2024Top,
@@ -96,13 +96,7 @@ export function Speakers2024() {
         <MarqueeRow speakers={speakers2024Bottom} direction="right" />
       </div>
 
-      <Button
-        href="#ingressos"
-        variant="cta"
-        className="w-full max-w-[300px] md:max-w-[360px]"
-      >
-        Garantir meu ingresso
-      </Button>
+      <CTAButton href="#ingressos">Garantir meu ingresso</CTAButton>
     </section>
   );
 }
