@@ -15,7 +15,7 @@ export function Brands() {
       id="marcas"
       className="flex flex-col items-center gap-16 overflow-hidden bg-black py-10 md:py-24"
     >
-      <div className="mx-auto flex w-full max-w-[1450px] flex-col items-center gap-[72px] px-6 md:px-12">
+      <div className="mx-auto flex w-full max-w-[1520px] flex-col items-center gap-[72px] px-6 md:px-24">
         <h2 className="w-full max-w-[25ch] text-center font-tomato text-[23px] font-bold leading-[115%] text-[#F7F7F7] md:text-[36px] md:leading-[46px]">
           Grandes marcas estarão no{" "}
           <span className="text-gradient-cta">Outlier Experience 2025</span>
@@ -24,7 +24,7 @@ export function Brands() {
         <div className="w-full space-y-[42px]">
           {/* Realização */}
           <div className="flex items-center justify-center gap-[21px]">
-            <strong className="text-gray-400">Realização:</strong>
+            <strong className="text-[#d9d9d9]">Realização:</strong>
             <Image
               src={realizacao.logo}
               alt={`Logo ${realizacao.name}`}
@@ -37,7 +37,7 @@ export function Brands() {
 
           {/* Apoio */}
           <div className="flex w-full flex-col items-center justify-between gap-5 px-[29px] md:px-0 lg:flex-row lg:gap-0">
-            <strong className="text-gray-400">Apoio:</strong>
+            <strong className="text-[#d9d9d9]">Apoio:</strong>
             <div className="flex w-full max-w-[1006px] flex-row flex-wrap items-center justify-between gap-y-[42px] md:gap-[37px]">
               {apoio.map((brand) => (
                 <Image
@@ -56,7 +56,7 @@ export function Brands() {
 
           {/* Cobertura de imprensa — oculta no original (mantida por fidelidade) */}
           <div className="hidden items-center justify-between gap-5 lg:flex-row lg:gap-0">
-            <strong className="text-gray-400">Cobertura:</strong>
+            <strong className="text-[#d9d9d9]">Cobertura:</strong>
             <div className="flex flex-row flex-wrap items-center justify-center gap-[42px] md:gap-[37px]">
               {cobertura.map((brand) => (
                 <Image
