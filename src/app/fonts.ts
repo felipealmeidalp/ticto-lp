@@ -1,14 +1,16 @@
 import localFont from "next/font/local";
 import { Space_Grotesk } from "next/font/google";
 
-// Tomato Grotesk — usada nos títulos (H1–H4) e CTAs. No design só aparece em 700,
-// mas mantemos alguns pesos extras pra ter folga. Arquivos convertidos pra woff2.
+// Tomato Grotesk — usada nos títulos (H1–H4) e CTAs. Arquivos EXATOS do site
+// original (lp3.outlierxp.com.br). O original só publica os pesos 300/400/700/900;
+// por isso não há 500/800: classes como `font-medium` (500) caem no 400 e
+// `font-extrabold` (800) cai no 900 — replicando fielmente o render do original.
 export const tomatoGrotesk = localFont({
   src: [
+    { path: "../fonts/tomato-grotesk/TomatoGrotesk-Light.woff2", weight: "300", style: "normal" },
     { path: "../fonts/tomato-grotesk/TomatoGrotesk-Regular.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/tomato-grotesk/TomatoGrotesk-Medium.woff2", weight: "500", style: "normal" },
     { path: "../fonts/tomato-grotesk/TomatoGrotesk-Bold.woff2", weight: "700", style: "normal" },
-    { path: "../fonts/tomato-grotesk/TomatoGrotesk-ExtraBold.woff2", weight: "800", style: "normal" },
+    { path: "../fonts/tomato-grotesk/TomatoGrotesk-Black.woff2", weight: "900", style: "normal" },
   ],
   variable: "--font-tomato-grotesk",
   display: "swap",
