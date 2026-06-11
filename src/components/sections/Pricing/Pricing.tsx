@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { Button, SectionLabel } from "@/components/ui";
+import { SectionLabel } from "@/components/ui";
 import { tickets, type Benefit, type Ticket } from "@/config/pricing";
 import { cn } from "@/lib/utils";
 
@@ -10,17 +10,22 @@ const HIGHLIGHT_GRADIENT: Record<NonNullable<Benefit["highlight"]>, string> = {
   orange: "linear-gradient(to right, #FF7C12, #FF052B)",
 };
 
-/** Selo verde com check branco que precede cada benefício. */
-function CheckIcon() {
+/**
+ * Selo verde com check branco que precede cada benefício. Tamanho base 26px
+ * (viewBox 26) nos pills normais e 24px (viewBox 25) nos destacados. Igual ao
+ * original, NÃO é `shrink-0`: em pills de texto longo o flex encolhe o ícone
+ * (~23px, mantendo o círculo via preserveAspectRatio) — por isso o texto fica
+ * num `<div flex>` com `flex-basis: fit-content`, replicando o comportamento.
+ */
+function CheckIcon({
+  size = 26,
+  viewBox = "0 0 26 26",
+}: {
+  size?: number;
+  viewBox?: string;
+}) {
   return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 26 26"
-      fill="none"
-      aria-hidden
-      className="shrink-0"
-    >
+    <svg width={size} height={size} viewBox={viewBox} fill="none" aria-hidden>
       <path
         d="M13.0012 25.4613C6.12193 25.4538 0.547105 19.8789 0.539551 12.9997V12.7505C0.676543 5.90225 6.31499 0.44833 13.164 0.539205C20.013 0.63008 25.5048 6.23167 25.46 13.0811C25.4152 19.9306 19.8508 25.4599 13.0012 25.4613Z"
         fill="#16DD7C"
@@ -40,35 +45,87 @@ function CheckIcon() {
  * de um fundo #1A1A1A, revelando 1px de gradiente ao redor.
  */
 function BenefitItem({ benefit }: { benefit: Benefit }) {
-  const row =
-    "flex flex-row items-center gap-2 rounded-full px-3 py-[10px] font-sans text-[14px] font-medium tracking-[-0.16px] text-white md:pl-[14px] md:pr-4 md:text-[16px]";
+  // Base sem padding (cada variante tem o seu, igual ao original).
+  const base =
+    "flex flex-row items-center gap-2 rounded-full font-sans text-[14px] font-medium tracking-[-0.16px] text-white md:text-[16px]";
 
   if (benefit.highlight) {
+    // Pill em destaque: padding menor (py-8/px-14/pl-12) → fica mais baixo.
     return (
       <li
         className="relative w-full rounded-full"
         style={{ background: HIGHLIGHT_GRADIENT[benefit.highlight] }}
       >
-        <div className={cn(row, "m-px bg-[#1A1A1A]")}>
-          <CheckIcon />
-          <span>{benefit.text}</span>
+        <div
+          className={cn(
+            base,
+            "m-px bg-[#1A1A1A] px-[14px] py-[8px] md:pl-[12px] md:pr-4",
+          )}
+        >
+          <CheckIcon size={24} viewBox="0 0 25 25" />
+          <div className="flex" style={{ flexBasis: "fit-content" }}>
+            {benefit.text}
+          </div>
         </div>
       </li>
     );
   }
 
   return (
-    <li className={cn(row, "w-full border border-white/10 bg-white/5")}>
+    <li
+      className={cn(
+        base,
+        "w-full border border-[#fafafa]/10 bg-[#fafafa]/5 px-3 py-[10px] md:pl-[14px] md:pr-4",
+      )}
+    >
       <CheckIcon />
-      <span>{benefit.text}</span>
+      <div className="flex" style={{ flexBasis: "fit-content" }}>
+        {benefit.text}
+      </div>
     </li>
+  );
+}
+
+/**
+ * Botão de compra do lote (rodapé do card). Réplica fiel do original: gradiente
+ * laranja→vermelho sem borda, `rounded-[82.67px]`, seta ↗ (up-right) sempre
+ * visível com stroke branco→preto no hover, e transição de cores de 150ms
+ * (hover → fundo branco, texto neutral-900). Sem atribuição: o checkout real
+ * entraria aqui.
+ */
+function BuyButton() {
+  return (
+    <button
+      type="button"
+      className="group inline-flex w-full items-center justify-center gap-2 rounded-[82.67px] bg-gradient-cta px-4 py-4 text-center font-tomato text-[15px] font-bold leading-none text-white transition-colors duration-150 hover:bg-white hover:bg-none hover:text-neutral-900 md:px-6 md:text-lg md:leading-7"
+    >
+      Garantir meu ingresso
+      <svg width="24" height="25" viewBox="0 0 24 25" fill="none" aria-hidden>
+        <path
+          d="M16.95 7.42969L7.05005 17.2466"
+          stroke="#fff"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="group-hover:stroke-black"
+        />
+        <path
+          d="M10 7.38086L16.95 7.42945L17 14.3221"
+          stroke="#fff"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="group-hover:stroke-black"
+        />
+      </svg>
+    </button>
   );
 }
 
 /** Card de um ingresso (cabeçalho + imagem + descrição + benefícios + rodapé). */
 function PricingCard({ ticket }: { ticket: Ticket }) {
   return (
-    <div className="relative flex-1 overflow-hidden rounded-2xl border border-white/10 bg-white/5 pb-[30px]">
+    <div className="relative flex-1 overflow-hidden rounded-2xl border border-[#fafafa]/10 bg-[#fafafa]/5 pb-[30px]">
       {/* Cabeçalho colorido: nome + badge de lote */}
       <div
         className={cn(
@@ -134,16 +191,7 @@ function PricingCard({ ticket }: { ticket: Ticket }) {
           </div>
         ) : null}
 
-        {/* Botão de compra do lote: sem atribuição (checkout real entraria aqui). */}
-        <Button
-          type="button"
-          variant="cta"
-          size="card"
-          arrow="always"
-          className="w-full"
-        >
-          Garantir meu ingresso
-        </Button>
+        <BuyButton />
       </div>
     </div>
   );
@@ -156,16 +204,16 @@ function PricingCard({ ticket }: { ticket: Ticket }) {
  */
 export function Pricing() {
   return (
-    <section id="ingressos" className="relative z-10 py-12 md:py-[92px]">
-      <div className="mx-auto w-full max-w-[1270px] px-6 md:px-12">
-        <div className="flex flex-col items-center gap-3 text-center">
+    <section id="ingressos" className="relative z-10 py-[74px] md:pb-36">
+      <div className="mx-auto flex w-full max-w-[1520px] flex-col items-center gap-16 px-6 md:px-24">
+        <div className="flex flex-col items-center gap-5">
           <SectionLabel>Ingressos</SectionLabel>
-          <h2 className="max-w-[600px] font-tomato text-[26px] font-bold leading-[1.2] text-white md:text-[36px] md:leading-[46px]">
+          <h2 className="w-full text-center font-tomato text-[24px] font-bold leading-[115%] text-secondary md:max-w-[30ch] md:text-[36px] md:leading-[46px]">
             Garanta o seu ingresso do Outlier Experience 2025
           </h2>
         </div>
 
-        <div className="mt-10 flex flex-col gap-6 md:mt-14 md:flex-row md:items-start md:gap-8">
+        <div className="mx-auto grid w-full max-w-[1174px] grid-cols-1 items-start gap-8 md:grid-cols-3">
           {tickets.map((ticket) => (
             <PricingCard key={ticket.key} ticket={ticket} />
           ))}
