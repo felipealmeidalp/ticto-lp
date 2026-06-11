@@ -6,6 +6,7 @@ import { Contacts } from "@/components/sections/Contacts";
 import { Countries } from "@/components/sections/Countries";
 import { FAQ } from "@/components/sections/FAQ";
 import { Features } from "@/components/sections/Features";
+import { Footer } from "@/components/sections/Footer";
 import { Gallery } from "@/components/sections/Gallery";
 import { Hero } from "@/components/sections/Hero";
 import { Location } from "@/components/sections/Location";
@@ -14,8 +15,9 @@ import { Pricing } from "@/components/sections/Pricing";
 import { Speakers2024 } from "@/components/sections/Speakers2024";
 import { Speakers2025 } from "@/components/sections/Speakers2025";
 import { Testimonials } from "@/components/sections/Testimonials";
+import { WhatsappCTA } from "@/components/sections/WhatsappCTA";
 import { WhatTroubleYou } from "@/components/sections/WhatTroubleYou";
-import { Divider } from "@/components/ui";
+import { Divider, WhatsappFloat } from "@/components/ui";
 
 export default function Lp1Page() {
   return (
@@ -61,6 +63,12 @@ export default function Lp1Page() {
       <Speakers2024 />
 
       <FAQ />
+
+      <WhatsappCTA />
+
+      <Footer />
+
+      <WhatsappFloat />
     </>
   );
 }

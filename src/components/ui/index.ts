@@ -6,3 +6,5 @@ export { GradientText } from "./GradientText";
 export { Badge, badgeVariants } from "./Badge";
 export { Card } from "./Card";
 export { Divider } from "./Divider";
+export { WhatsappIcon } from "./WhatsappIcon";
+export { WhatsappFloat } from "./WhatsappFloat";
