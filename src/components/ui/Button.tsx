@@ -20,6 +20,8 @@ const buttonVariants = cva(
         sm: "px-5 py-2.5 text-base",
         md: "px-6 py-3 text-lg",
         lg: "px-6 py-4 text-2xl",
+        // Botão dos cards de ingresso: full-width, fonte/padding menores
+        card: "px-4 py-4 text-[15px] md:px-6 md:text-lg",
       },
     },
     defaultVariants: {
@@ -47,8 +49,13 @@ function ArrowIcon() {
 type ButtonBaseProps = VariantProps<typeof buttonVariants> & {
   className?: string;
   children: React.ReactNode;
-  /** Reserva o espaço da seta ↗ e a revela no hover (padrão: true). */
-  arrow?: boolean;
+  /**
+   * Comportamento da seta ↗:
+   * - `true` (padrão): espaço reservado, revela no hover (largura não muda).
+   * - `"always"`: seta sempre visível ao lado do texto (CTAs dos ingressos).
+   * - `false`: sem seta (botão do header).
+   */
+  arrow?: boolean | "always";
 };
 
 type ButtonAsButton = ButtonBaseProps &
@@ -83,24 +90,38 @@ export function Button({
 }: ButtonProps) {
   const classes = cn(buttonVariants({ variant, size }), className);
 
-  const content = arrow ? (
-    <>
-      {/* Texto: centralizado no repouso (compensa o espaço da seta) e desliza
-          14px à esquerda no hover, sem alterar a largura do botão. */}
-      <span className="translate-x-[14px] transition-transform duration-300 ease-out group-hover:translate-x-0">
+  let content: React.ReactNode;
+  if (arrow === "always") {
+    // Seta sempre visível ao lado do texto (segue a cor do texto: branca no
+    // repouso, preta no hover via `hover:text-black` do variant).
+    content = (
+      <>
         {children}
-      </span>
-      {/* Seta: espaço sempre reservado (w-5 + ml-2); só a opacidade/slide muda. */}
-      <span
-        aria-hidden
-        className="ml-2 inline-flex w-5 shrink-0 -translate-x-1.5 justify-center opacity-0 transition-all duration-300 ease-out group-hover:translate-x-0 group-hover:opacity-100"
-      >
-        <ArrowIcon />
-      </span>
-    </>
-  ) : (
-    children
-  );
+        <span aria-hidden className="ml-2 inline-flex shrink-0">
+          <ArrowIcon />
+        </span>
+      </>
+    );
+  } else if (arrow) {
+    content = (
+      <>
+        {/* Texto: centralizado no repouso (compensa o espaço da seta) e desliza
+            14px à esquerda no hover, sem alterar a largura do botão. */}
+        <span className="translate-x-[14px] transition-transform duration-300 ease-out group-hover:translate-x-0">
+          {children}
+        </span>
+        {/* Seta: espaço sempre reservado (w-5 + ml-2); só a opacidade/slide muda. */}
+        <span
+          aria-hidden
+          className="ml-2 inline-flex w-5 shrink-0 -translate-x-1.5 justify-center opacity-0 transition-all duration-300 ease-out group-hover:translate-x-0 group-hover:opacity-100"
+        >
+          <ArrowIcon />
+        </span>
+      </>
+    );
+  } else {
+    content = children;
+  }
 
   if (href !== undefined) {
     return (

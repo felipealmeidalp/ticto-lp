@@ -4,6 +4,7 @@ import { Countries } from "@/components/sections/Countries";
 import { Features } from "@/components/sections/Features";
 import { Hero } from "@/components/sections/Hero";
 import { Navbar } from "@/components/sections/Navbar";
+import { Pricing } from "@/components/sections/Pricing";
 import { Speakers2025 } from "@/components/sections/Speakers2025";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { WhatTroubleYou } from "@/components/sections/WhatTroubleYou";
@@ -36,9 +37,9 @@ export default function Lp1Page() {
 
       <Countries />
 
-      {/* Placeholder da seção de Ingressos — fundo preto; o vetor "2" da seção
-          dos países transborda por cima dela. Será construída a seguir. */}
-      <section className="min-h-[640px] bg-black" />
+      {/* Ingressos: fundo transparente p/ o vetor "2" da seção dos países
+          transbordar por baixo; o conteúdo fica acima via z-10. */}
+      <Pricing />
     </>
   );
 }
