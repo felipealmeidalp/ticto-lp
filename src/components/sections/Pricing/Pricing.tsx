@@ -1,7 +1,6 @@
 import Image from "next/image";
 
 import { Button, SectionLabel } from "@/components/ui";
-import { event } from "@/config/event";
 import { tickets, type Benefit, type Ticket } from "@/config/pricing";
 import { cn } from "@/lib/utils";
 
@@ -135,8 +134,9 @@ function PricingCard({ ticket }: { ticket: Ticket }) {
           </div>
         ) : null}
 
+        {/* Botão de compra do lote: sem atribuição (checkout real entraria aqui). */}
         <Button
-          href={event.ticketsHref}
+          type="button"
           variant="cta"
           size="card"
           arrow="always"
