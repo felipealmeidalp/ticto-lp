@@ -61,7 +61,10 @@ export function CTAButton({
   className,
 }: CTAButtonProps) {
   return (
-    <a href={href} className={cn("z-10 block w-full max-w-[360px]", className)}>
+    <a
+      href={href}
+      className={cn("z-10 block w-full max-w-[360px] text-center", className)}
+    >
       <button
         type="button"
         className="group inline-flex w-full max-w-[300px] items-center justify-center gap-2 overflow-hidden rounded-[1000px] border border-[#FF7D12] bg-gradient-cta px-4 py-4 text-center font-tomato text-[20px] font-bold text-white shadow-[0px_4px_7px_0px_rgba(0,0,0,0.10)] transition-all duration-150 ease-in-out hover:border-white hover:bg-white hover:bg-none hover:text-black md:max-w-[360px] md:px-6 md:text-[24px]"
