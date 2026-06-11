@@ -5,6 +5,8 @@ import { Container } from "@/components/ui";
 import { event } from "@/config/event";
 import { navLinks } from "@/config/navigation";
 
+import { MobileMenu } from "./MobileMenu";
+
 /**
  * Navbar do topo: posicionada de forma absoluta e transparente sobre o hero.
  * Logo à esquerda, links de navegação ao centro e CTA laranja à direita.
@@ -28,6 +30,9 @@ export function Navbar() {
             className="h-auto w-[122px] md:w-[203px]"
           />
         </Link>
+
+        {/* Menu mobile (hambúrguer + drawer): visível só abaixo de `md`. */}
+        <MobileMenu />
 
         <nav className="hidden items-center gap-[38px] md:flex">
           {navLinks.map((link) => (
