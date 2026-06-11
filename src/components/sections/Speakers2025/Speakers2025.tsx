@@ -18,7 +18,7 @@ export function Speakers2025() {
   return (
     <section
       id="palestrantes"
-      className="flex flex-col items-center overflow-hidden bg-black py-10 md:pb-[61px] md:pt-[92px]"
+      className="flex flex-col items-center overflow-hidden py-10 md:pb-[61px] md:pt-[92px]"
     >
       <Container className="flex flex-col items-center gap-[42px] md:gap-[64px]">
         <div className="flex flex-col items-center gap-[20px]">

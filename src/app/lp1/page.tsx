@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 import { About2024 } from "@/components/sections/About2024";
 import { Brands } from "@/components/sections/Brands";
 import { Contacts } from "@/components/sections/Contacts";
@@ -26,22 +24,15 @@ export default function Lp1Page() {
       <Hero />
       <WhatTroubleYou />
       <Divider />
-      <Speakers2025 />
 
-      {/* Features + Depoimentos compartilham a mesma imagem de fundo (palco) */}
-      <div className="relative bg-black">
-        <Image
-          src="/images/out25-bg-public_small.avif"
-          alt=""
-          aria-hidden
-          fill
-          sizes="100vw"
-          className="object-cover object-top"
-        />
-        <div className="relative z-10">
-          <Features />
-          <Testimonials />
-        </div>
+      {/* Palestrantes + Features + Depoimentos compartilham o mesmo fundo (palco).
+          Igual ao original: background CSS de largura cheia (100% auto), ancorado
+          na BASE do bloco das 3 seções e sem repetir — a imagem fica só na parte
+          de baixo, o topo (Palestrantes) sobre o preto. */}
+      <div className="bg-black bg-[url('/images/out25-bg-public_small.avif')] bg-auto bg-bottom bg-no-repeat md:bg-[length:100%_auto]">
+        <Speakers2025 />
+        <Features />
+        <Testimonials />
       </div>
 
       <Countries />
