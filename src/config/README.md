@@ -1,15 +1,28 @@
 # config
 
-Dados estáticos da landing page, fora do JSX, para manter os componentes focados
-na apresentação.
+Dados estáticos das landing pages, fora do JSX, para manter os componentes focados
+na apresentação. **Um diretório por LP**, espelhando `components/lpN/`.
 
-Conteúdo previsto (um arquivo por domínio):
+```
+config/
+  lp1/   # dados da LP1 (Outlier Experience)
+  lp2/   # dados da próxima LP
+```
 
-- `speakers-2025.ts` — palestrantes confirmados (nome, descrição, imagem)
-- `speakers-2024.ts` — palestrantes do carrossel da edição anterior
-- `testimonials.ts` — depoimentos (nome, cargo, thumb, citação)
-- `tickets.ts` — ingressos (Start / VIP / Backstage): lote, preço, benefícios
-- `countries.ts` — países e suas bandeiras
-- `faq.ts` — perguntas e respostas
-- `nav.ts` — links da navbar
-- `site.ts` — metadados do evento (data, local, URLs de CTA)
+Conteúdo da `lp1/` (um arquivo por domínio):
+
+- `event.ts` — metadados do evento (data, local, URLs de CTA)
+- `navigation.ts` — links da navbar
+- `speakers.ts` — palestrantes 2025 (nome, descrição, imagem)
+- `speakers2024.ts` — palestrantes do carrossel da edição anterior
+- `testimonials.ts` — depoimentos
+- `features.ts` — público-alvo
+- `pricing.ts` — ingressos (Start / VIP / Backstage)
+- `countries.ts` — países e bandeiras
+- `hotels.ts` — hotéis próximos ao local
+- `brands.ts` — marcas / patrocinadores
+- `experiences.ts` — fotos da seção "Mais do que um evento..."
+- `gallery.ts` — galeria de fotos
+- `contacts.ts` — contatos oficiais e redes
+- `footer.ts` — links do rodapé
+- `faq.tsx` — perguntas e respostas

@@ -103,50 +103,38 @@ Tudo que descreve o desafio e o layout está dentro de `docs/`:
   é um componente isolado.
 - A estrutura de componentes deve ser **extremamente organizada e bem dividida**,
   com responsabilidade clara por componente.
-- Estrutura de pastas sugerida:
+- **Organização por escopo (multi-LP):** o que é reutilizável por qualquer LP fica
+  em `components/ui` + `components/forms`; tudo que é específico de uma LP (seções +
+  UI de marca) fica namespaced em `components/lpN/`, e os dados em `config/lpN/`.
+  Boundary: `components/ui` **nunca** lê `config/lpN` nem carrega dado de marca —
+  só primitivos genéricos. Ver `src/components/README.md`.
+- Estrutura de pastas:
   ```
   src/
     proxy.ts                  # redireciona "/" → "/lp1" (Next 16: antigo middleware.ts)
     app/                      # rotas (App Router)
       layout.tsx             # layout global (fontes, metadata) — vale p/ todas as LPs
       lp1/
-        page.tsx             # LP1 (Outlier Experience) — monta as seções
+        page.tsx             # LP1 (Outlier Experience) — monta as seções via @/components/lp1
       # lp2/ (futuro)        # próxima landing page
     components/
-      ui/                     # primitivos reutilizáveis
-        Button.tsx            # CTA gradiente, outline, secundário
-        Badge.tsx             # labels de seção / pills
-        SectionLabel.tsx
-        GradientText.tsx
-        Container.tsx
-        Section.tsx
-        Card.tsx
+      ui/                     # COMPARTILHADO — primitivos genéricos (sem dado de marca)
+        Button.tsx  Badge.tsx  SectionLabel.tsx  GradientText.tsx
+        Container.tsx  Section.tsx  Card.tsx  Divider.tsx  WhatsappIcon.tsx
         index.ts              # barrel de exports
-      sections/               # uma pasta/arquivo por seção da LP
-        Navbar/
-        Hero/
-        WhatTroubleYou/       # "O que te trouxe até aqui..."
-        Speakers2025/
-        Features/             # público-alvo
-        Testimonials/         # depoimentos
-        Countries/            # 12 países
-        Pricing/              # ingressos (Start, VIP, Backstage)
-        Location/             # Teatro Bradesco + hotéis
-        Sponsors/             # marcas / patrocinadores
-        About2024/            # "Mais do que um evento..."
-        Gallery/              # galeria de fotos
-        OfficialContacts/
-        Speakers2024/         # carrossel
-        FAQ/
-        WhatsappCTA/
-        Footer/
-      forms/
-        LeadForm/             # embed YayForms + repasse de UTMs
+      forms/                  # COMPARTILHADO — embed YayForms + repasse de UTMs
+      lp1/                    # tudo da LP1
+        sections/             # uma pasta/arquivo por seção (Navbar, Hero, ... Footer)
+        ui/                   # UI de marca da LP1 (lê config/lp1): CTAButton, WhatsappFloat
+        index.ts              # barrel: re-exporta sections + ui
+      lp2/                    # espelho pronto p/ a próxima LP (sections/, ui/)
     lib/
       tracking.ts             # captura/persistência de UTM/SCK/SRC
-    styles/
-      globals.css
-    config/                   # tokens, dados estáticos (palestrantes, ingressos, FAQ...)
+      utils.ts                # helper cn()
+    config/
+      lp1/                    # dados estáticos da LP1 (event, speakers, pricing, faq...)
+      lp2/                    # dados da próxima LP
+    app/globals.css           # Tailwind v4 @theme (tokens) — estilo global
   public/
     images/                   # assets exportados (espelham os caminhos do doc)
   ```
@@ -161,8 +149,10 @@ Tudo que descreve o desafio e o layout está dentro de `docs/`:
   mesma função). O `config.matcher: "/"` faz o proxy rodar só na raiz; as demais
   rotas passam direto. Redirect verificado: `/` → 307 → `/lp1`.
 - A `src/app/page.tsx` da raiz **não existe** de propósito — quem serve `/` é o redirect.
-- Ao adicionar a LP2, basta criar `src/app/lp2/` (e, se virar a principal, ajustar o
-  destino do redirect no `proxy.ts`).
+- Ao adicionar a LP2: criar `src/app/lp2/page.tsx`, preencher `src/components/lp2/`
+  (`sections/`, `ui/` — já existem vazias) e `src/config/lp2/`, reaproveitando os
+  primitivos de `@/components/ui`. Se a LP2 virar a principal, ajustar o destino do
+  redirect no `proxy.ts`.
 
 ### 4.2. Disciplina de commits (IMPORTANTE)
 - **SEMPRE pedir permissão ao Felipe antes de commitar.** Nunca commitar por conta
