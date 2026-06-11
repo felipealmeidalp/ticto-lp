@@ -260,6 +260,7 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 | YayForms | https://yayforms.com | Free | ☐ criar conta |
 | Datacrazy | https://crm2.datacrazy.io/register | Free / Trial | ☐ criar conta |
 | Vercel | https://vercel.com | Hobby | ☐ criar/conectar |
+| Figma MCP (comunidade) — Framelink `figma-developer-mcp` | `GLips/Figma-Context-MCP` | Free (precisa token Figma) | ☐ p/ a LP2 — ver §14 |
 
 - **E-mail das contas:** usar **e-mail pessoal** (contas exclusivas do teste).
   Não pedir acesso a nenhuma conta da Ticto.
@@ -548,3 +549,88 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 > (drawer Radix), **carrosséis** de Features e Depoimentos, **CTAs centralizados**, **bg
 > mobile** de Países, **overflow horizontal** (glow do Local), play-on-click + CTA mobile
 > do vídeo. Histórico mantido só como referência do método.
+
+---
+
+## 14. Criação da LP2 via Figma MCP (da comunidade)
+
+> A **LP2 será reconstruída a partir de um arquivo do Figma**, lendo o design via
+> **MCP**. Existe o MCP **oficial** do Figma (Dev Mode MCP, roda dentro do app
+> desktop do Figma) e um da **comunidade** — **vamos usar o da comunidade**:
+> **Framelink Figma MCP** (`figma-developer-mcp`, repo `GLips/Figma-Context-MCP`).
+> Ele chama a **REST API do Figma** e devolve o layout/estilos já simplificados pro
+> agente gerar código — não depende do app desktop nem do plano Dev Mode.
+
+### 14.1. Pré-requisitos
+- **Figma personal access token.** No Figma: avatar → **Settings → Security →
+  Personal access tokens → Generate new token**. Dar permissão de **leitura** em
+  **"File content"** e **"Dev resources"**. Guardar o token (começa com `figd_...`).
+- ⚠️ **Nunca commitar o token.** Ele vai numa env var (`FIGMA_API_KEY`), não
+  hardcoded no `.mcp.json`.
+
+### 14.2. Configurar o MCP no Claude Code
+Opção A (a que usamos) — `.mcp.json` na raiz do projeto (escopo do projeto,
+versionável; a chave fica fora via expansão de env `${...}`). **Já existe no repo:**
+```json
+{
+  "mcpServers": {
+    "framelink-figma": {
+      "command": "npx",
+      "args": ["-y", "figma-developer-mcp", "--stdio", "--image-dir=public/images/lp2"],
+      "env": { "FIGMA_API_KEY": "${FIGMA_API_KEY}", "DO_NOT_TRACK": "1" }
+    }
+  }
+}
+```
+- `--image-dir=public/images/lp2` → onde o `download_figma_images` salva os assets
+  (sem isso, ele cai no cwd do servidor, que nem sempre é a raiz do projeto).
+- `DO_NOT_TRACK=1` → desliga a telemetria do Framelink.
+- Exportar a chave antes de abrir o Claude Code: `export FIGMA_API_KEY=figd_xxx`.
+- ⚠️ **Tokens do Figma expiram.** Se as tools derem `403 Token expired`, gerar um
+  token novo (§14.1) e reexportar a env. Validar rápido com:
+  `curl -s -H "X-Figma-Token: $FIGMA_API_KEY" https://api.figma.com/v1/me`.
+- O `.mcp.json` é **escopo de projeto** → o Claude Code pede aprovação dele e só
+  carrega o server **ao (re)iniciar** a sessão (`/mcp` lista o status).
+
+Opção B — via CLI (registra no escopo local da máquina):
+```bash
+claude mcp add framelink-figma -- npx -y figma-developer-mcp --figma-api-key=$FIGMA_API_KEY --stdio
+```
+Conferir com `claude mcp list` / `/mcp`. No Windows, prefixar o `command` com
+`cmd /c` (`"command": "cmd", "args": ["/c", "npx", ...]`).
+
+### 14.3. Tools que o MCP expõe
+- **`get_figma_data`** — busca a estrutura/layout/estilos de um arquivo ou de um
+  **node específico**. Params principais: `fileKey` (a chave do arquivo) e
+  `nodeId` (o node do frame/seção). É a fonte da verdade pra recriar o design.
+- **`download_figma_images`** — baixa os **assets** (PNG/JPG/SVG) referenciados no
+  node (imagens, ícones, logos) pra uma pasta local. Usar pra popular os assets da
+  LP2 (ex.: `public/images/lp2/...`).
+
+### 14.4. Extrair `fileKey` e `nodeId` do link do Figma
+Um link tem a forma:
+```
+https://www.figma.com/design/<FILE_KEY>/<nome>?node-id=<NODE_ID>
+```
+- `FILE_KEY` = o trecho logo após `/design/` (ex.: `KhdDl0T5xLwOjUJHB1g0SA`).
+- `NODE_ID` = o valor de `node-id` na query. Na URL vem com hífen (ex.: `8304-51`);
+  na API equivale a `8304:51` — o MCP aceita a forma da URL.
+- Pra pegar o link de um frame/seção: selecionar o frame no Figma → **Copy link to
+  selection**.
+
+### 14.5. Fluxo pra reconstruir a LP2
+1. Pegar o link do Figma da LP2 (idealmente por frame/seção, não o arquivo inteiro —
+   `get_figma_data` por node é mais preciso e barato que puxar o arquivo todo).
+2. Rodar `get_figma_data` (fileKey + nodeId) e ler o layout/estilos retornados.
+3. Rodar `download_figma_images` pros assets daquele node → salvar em
+   `public/images/lp2/`.
+4. Implementar **seção a seção** seguindo as MESMAS convenções da LP1 (§4, §11):
+   componentes em `src/components/lp2/sections/`, UI de marca em
+   `src/components/lp2/ui/`, dados estáticos em `src/config/lp2/`, reusando os
+   primitivos genéricos de `@/components/ui`. Página em `src/app/lp2/page.tsx`.
+5. Aplicar o mesmo rigor pixel-perfect do §13, mas agora com o **Figma como fonte
+   primária** (via MCP) em vez do HTML do site original.
+
+> **Observação:** o Framelink MCP **lê** o Figma (design → dados), ele **não gera os
+> componentes sozinho** — quem escreve o React/Tailwind seguindo as convenções do
+> projeto é o agente. O MCP é a ponte de leitura fiel do design.

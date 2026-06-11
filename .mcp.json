@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "framelink-figma": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "figma-developer-mcp",
+        "--stdio",
+        "--image-dir=public/images/lp2"
+      ],
+      "env": {
+        "FIGMA_API_KEY": "${FIGMA_API_KEY}",
+        "DO_NOT_TRACK": "1"
+      }
+    }
+  }
+}
