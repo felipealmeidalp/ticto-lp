@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Countries } from "@/components/sections/Countries";
 import { Features } from "@/components/sections/Features";
 import { Hero } from "@/components/sections/Hero";
+import { Location } from "@/components/sections/Location";
 import { Navbar } from "@/components/sections/Navbar";
 import { Pricing } from "@/components/sections/Pricing";
 import { Speakers2025 } from "@/components/sections/Speakers2025";
@@ -40,6 +41,8 @@ export default function Lp1Page() {
       {/* Ingressos: fundo transparente p/ o vetor "2" da seção dos países
           transbordar por baixo; o conteúdo fica acima via z-10. */}
       <Pricing />
+
+      <Location />
     </>
   );
 }
