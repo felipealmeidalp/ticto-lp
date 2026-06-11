@@ -2,73 +2,66 @@ import Image from "next/image";
 
 import { Container } from "@/components/ui";
 
-/** Ícone de play (triângulo) do botão do vídeo. */
-function PlayIcon() {
-  return (
-    <svg
-      width="28"
-      height="28"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden
-      className="ml-1"
-    >
-      <path d="M8 5v14l11-7z" />
-    </svg>
-  );
-}
-
 /**
  * Seção "O que te trouxe até aqui...": título centralizado com destaque em
  * gradiente, parágrafo de apoio e, abaixo, o player de vídeo.
  *
- * Não há link/embed nem thumbnail do vídeo na referência (docs/lp1-doc.md),
- * então o vídeo é renderizado como um placeholder on-brand, pronto para receber
- * um embed real (YouTube/Vimeo) no lugar do <button>.
+ * Réplica fiel do original: a própria <section> é o flex column que centraliza
+ * os blocos. O vídeo é um embed real do YouTube (autoplay/mudo/sem controles),
+ * coberto por um overlay escuro com o botão de play e por barras pretas no topo
+ * e na base (efeito letterbox que esconde o chrome do player).
  */
 export function WhatTroubleYou() {
   return (
-    <section id="intro" className="bg-black py-12 md:py-[92px]">
-      <Container className="flex flex-col items-center">
-        <div className="flex max-w-[640px] flex-col items-center gap-5 text-center">
-          <h2 className="font-tomato text-[26px] font-bold leading-[1.2] text-white md:text-[36px] md:leading-[46px]">
-            O que te trouxe até aqui não vai funcionar{" "}
-            <span className="text-gradient-cta">nos próximos anos</span>
-          </h2>
-          <p className="max-w-[460px] font-sans text-base leading-relaxed text-muted md:text-lg">
-            A nova era começou silenciosamente — e só quem estiver no{" "}
-            <br className="hidden md:block" />
-            OutlierXP vai saber como lucrar com ela.
-          </p>
+    <section
+      id="intro"
+      className="relative flex flex-col items-center gap-[20px] overflow-hidden bg-black py-10 md:gap-0 md:pb-0 md:pt-[92px]"
+    >
+      <Container className="flex flex-col items-center gap-5">
+        <h2 className="w-full max-w-[23ch] text-center font-tomato text-[24px] font-bold leading-[115%] text-secondary md:text-[36px] md:leading-[46px]">
+          O que te trouxe até aqui não vai funcionar{" "}
+          <span className="text-gradient-cta">nos próximos anos</span>
+        </h2>
+        <p className="max-w-[541px] text-center font-sans text-[16px] leading-[140%] text-white md:text-[18px]">
+          A nova era começou silenciosamente — e só quem estiver no OutlierXP
+          vai saber como lucrar com ela.
+        </p>
+      </Container>
+
+      {/* Player de vídeo: iframe do YouTube + overlay de play + barras letterbox */}
+      <div className="relative z-10 flex h-[181px] w-[310px] max-w-[1162px] items-center justify-center overflow-hidden md:h-[740px] md:w-full">
+        <iframe
+          src="https://www.youtube.com/embed/fxBRZhmw_6o?autoplay=1&rel=0&mute=1&controls=0"
+          title="YouTube video player"
+          frameBorder="0"
+          allow="accelerometer; autoplay; modestbranding; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="hidden h-full w-full md:block"
+        />
+
+        {/* Overlay: escurecimento + botão de play (desktop) / thumb (mobile) */}
+        <div className="absolute z-20 h-full w-full">
+          <div className="absolute hidden h-full w-full items-center justify-center bg-black/50 md:flex">
+            <Image
+              src="/images/out25_play.svg"
+              alt="Assistir ao vídeo"
+              width={106}
+              height={106}
+            />
+          </div>
+          <Image
+            src="/images/out25-bg-play.avif"
+            alt="Assistir ao vídeo"
+            width={310}
+            height={181}
+            className="absolute block h-full w-full object-cover md:hidden"
+          />
         </div>
 
-        {/* Player de vídeo (placeholder) */}
-        <button
-          type="button"
-          aria-label="Assistir ao vídeo de apresentação"
-          className="group relative mt-12 block aspect-video w-full overflow-hidden rounded-lg border border-white/10 bg-[#0d0d0d] md:mt-[140px]"
-        >
-          {/* Profundidade: gradiente diagonal + glow laranja + vinheta */}
-          <span className="absolute inset-0 bg-gradient-to-br from-[#1c1c1c] via-[#0d0d0d] to-black" />
-          <span className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,124,18,0.14),transparent_60%)]" />
-          <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.65))]" />
-
-          {/* Logo Outlier esmaecido (como no collage original) */}
-          <Image
-            src="/images/brands/logo.svg"
-            alt=""
-            aria-hidden
-            width={160}
-            height={40}
-            className="absolute bottom-6 left-1/2 w-[110px] -translate-x-1/2 opacity-15 md:bottom-10 md:w-[160px]"
-          />
-
-          {/* Botão de play */}
-          <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/15 text-white backdrop-blur-sm transition-transform duration-300 group-hover:scale-110 md:h-[88px] md:w-[88px]">
-            <PlayIcon />
-          </span>
-        </button>
-      </Container>
+        {/* Barras pretas (letterbox) no topo e na base */}
+        <div className="absolute left-0 top-0 z-20 h-[23px] w-full bg-black md:h-[100px]" />
+        <div className="absolute bottom-0 left-0 z-20 h-[23px] w-full bg-black md:h-[100px]" />
+      </div>
     </section>
   );
 }
