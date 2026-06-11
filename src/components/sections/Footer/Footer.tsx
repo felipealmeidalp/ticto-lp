@@ -70,7 +70,7 @@ function WhatsappOutlineIcon() {
 export function Footer() {
   return (
     <footer className="bg-black py-[64px] text-white md:py-[92px]">
-      <div className="mx-auto w-full max-w-[1450px] px-6 md:px-12">
+      <div className="mx-auto w-full max-w-[1520px] px-6 md:px-24">
         <div className="mb-[92px] flex flex-col justify-between gap-[42px] leading-[115%] md:flex-row md:gap-0 md:px-[4em]">
           {/* Coluna 1: logo + redes */}
           <div className="flex w-full max-w-[298px] flex-col items-center gap-[48px] border-b border-white/30 pb-[42px] md:items-baseline md:border-none md:pb-0">
@@ -120,10 +120,10 @@ export function Footer() {
                 href={COMERCIAL_HREF}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex max-w-[170px] flex-row items-center gap-[7px] rounded-full border border-white px-[35px] py-[17px] text-[16px] font-bold transition-colors hover:border-[#FF7D12] hover:bg-gradient-cta"
+                className="flex max-w-[170px] flex-row gap-[7px] rounded-full border border-white px-[35.10px] py-[17.55px] text-[16px] font-bold transition-colors hover:border-[#FF7D12] hover:bg-gradient-cta"
               >
                 Comercial
-                <WhatsappIcon width={17} height={16} />
+                <WhatsappIcon width={17} height={16} viewBox="0 0 19 18" />
               </a>
               <div className="flex flex-col gap-[8px]">
                 <span className="font-tomato text-[13px]">WhatsApp</span>
@@ -190,7 +190,7 @@ export function Footer() {
       </div>
 
       {/* Barra inferior */}
-      <div className="mx-auto w-full max-w-[1450px] px-6 md:px-12">
+      <div className="mx-auto w-full max-w-[1520px] px-6 md:px-24">
         <div className="flex flex-col justify-between gap-2 border-t border-black/30 pb-14 pt-10 md:flex-row md:px-[4em]">
           <span className="text-left font-sans text-[12px] font-normal leading-[17.16px]">
             © 2025 - Ticto Tecnologia - Todos os direitos reservados. CNPJ sob nº
