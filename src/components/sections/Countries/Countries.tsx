@@ -20,7 +20,7 @@ export function Countries() {
   return (
     <section
       id="countries"
-      className="relative z-[1] bg-[url('/images/out25-bg-countries_small.webp')] bg-top bg-no-repeat bg-[length:480px_auto] pb-[155px] pt-[42px] md:bg-[length:1920px_auto] md:pb-[552px] md:pt-[128px] min-[1920px]:bg-cover"
+      className="relative z-[1] bg-[url('/images/out25-bg-countries-mob_small.avif')] bg-top bg-no-repeat bg-[length:480px_auto] pb-[155px] pt-[42px] md:bg-[url('/images/out25-bg-countries_small.webp')] md:bg-[length:1920px_auto] md:pb-[552px] md:pt-[128px] min-[1920px]:bg-cover"
     >
       <div className="relative z-10 mx-auto flex w-full max-w-[1520px] flex-col items-center justify-center gap-[114px] px-6 md:gap-[32px] md:px-24">
         <h2 className="w-full max-w-[22ch] text-center font-tomato text-[24px] font-bold leading-[115%] text-secondary md:text-[36px] md:leading-[46px]">
