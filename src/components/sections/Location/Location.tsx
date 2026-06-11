@@ -15,7 +15,7 @@ export function Location() {
   return (
     <section
       id="local"
-      className="relative bg-black bg-top bg-no-repeat py-[72px] text-white bg-[length:100%_auto] md:bg-[length:1920px_auto] md:pt-[104px] min-[1920px]:bg-cover"
+      className="relative overflow-x-clip bg-black bg-top bg-no-repeat py-[72px] text-white bg-[length:100%_auto] md:bg-[length:1920px_auto] md:pt-[104px] min-[1920px]:bg-cover"
       style={{ backgroundImage: "url(/images/out25-bg-loc_small.webp)" }}
     >
       <div className="mx-auto w-full max-w-[1520px] px-6 md:px-24">
