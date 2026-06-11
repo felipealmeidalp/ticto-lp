@@ -1,0 +1,315 @@
+# CLAUDE.md — Desafio Técnico Ticto (Gerente de Automações)
+
+Contexto completo do desafio para execução assistida. Este arquivo é o "mapa" do
+projeto: ler antes de qualquer trabalho para entender objetivo, stack, entregáveis,
+referências de design e o estado atual de execução.
+
+---
+
+## 0. Documentos de referência (LER SEMPRE)
+
+Tudo que descreve o desafio e o layout está dentro de `docs/`:
+
+| Arquivo | O que é | Quando usar |
+|---|---|---|
+| `docs/Desafio Prático Ticto.md` | Enunciado oficial do desafio (fonte da verdade dos requisitos) | Sempre que houver dúvida sobre o que entregar |
+| `docs/lp1-doc.md` | **Documentação detalhada de engenharia reversa da LP** (design system completo, tipografia, cores, todas as seções, mapeamento de ~83 imagens, classes Tailwind equivalentes) | Referência principal para construir a LP pixel perfect |
+| `docs/lp1-screenshots/` | **16 screenshots** (`1.png` a `16.png`), uma por seção/trecho da LP | Conferência visual lado a lado durante a implementação |
+
+> **Importante:** não temos acesso direto ao Figma, MAS a LP real foi escaneada e
+> documentada com altíssima fidelidade em `docs/lp1-doc.md` + screenshots. **Essa
+> dupla (doc + screenshots) é a fonte de verdade visual.** A LP de referência é a
+> **Outlier Experience 2025** (original em `lp3.outlierxp.com.br`).
+
+---
+
+## 1. Visão geral
+
+- **Empresa:** Ticto
+- **Vaga:** Gerente de Automações
+- **Tarefa:** Desenvolver a **landing page de captura** do evento **Outlier Experience**
+  (principal evento presencial de marketing digital da Ticto, realizado em 2025),
+  seguindo o layout com fidelidade **pixel perfect**.
+- **Prazo:** 72h a partir do recebimento do documento. Se precisar de mais tempo,
+  comunicar **antes** do vencimento.
+- **Entrega:** Link do deploy + repositório GitHub público.
+- **Natureza do teste:** Simula demanda real de produção. Avalia autonomia,
+  fidelidade visual e integração técnica (Figma/Layout → Front → Form → CRM → Tracking).
+
+---
+
+## 2. Entregáveis (o que precisa ser feito)
+
+### 2.1. Landing Page — React / Next.js
+- Reproduzir **exatamente** o layout (espaçamentos, tipografia, cores, hierarquia
+  visual e responsividade), conforme `docs/lp1-doc.md` + `docs/lp1-screenshots/`.
+- **Stack obrigatória:** React com Next.js (App Router **ou** Pages Router — escolha livre).
+- Deploy em plataforma gratuita (Vercel, Netlify ou equivalente).
+- Código em repositório **público** no GitHub.
+
+### 2.2. Formulário — YayForms
+- Criar o formulário de captura no **YayForms** (https://yayforms.com).
+- Não precisa seguir o visual do layout — pode usar o estilo padrão do YayForms.
+- Deve ser **funcional**: coletar no mínimo **nome, e-mail e telefone**.
+- Deve estar **embeddado** na landing page (inline, pop-up ou slider — escolha livre).
+
+### 2.3. Integração com CRM — Datacrazy
+- O formulário do YayForms deve estar integrado ao **CRM Datacrazy** (https://datacrazy.io).
+- Ao submeter, o lead deve ser criado **automaticamente** no Datacrazy com os campos
+  mapeados corretamente.
+
+### 2.4. Rastreamento de parâmetros — UTM, SCK, SRC
+- A página deve **capturar da URL** e **repassar ao formulário** os parâmetros:
+  - `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`
+  - `sck`
+  - `src`
+- Transmitir ao YayForms via atributo **`data-yf-transitive-search-params`** ou
+  campos hidden equivalentes.
+- Os parâmetros devem **chegar ao Datacrazy** junto com os dados do lead.
+
+---
+
+## 3. Critérios de avaliação (pesos)
+
+| Critério | Peso | O que observam |
+|---|---|---|
+| Fidelidade ao layout | 5% | Pixel perfect: espaçamentos, tipografia, cores, responsividade. |
+| Qualidade do código | 10% | Organização de componentes, boas práticas React/Next.js, semântica HTML, CSS limpo. |
+| **Formulário funcional** | **25%** | YayForms embeddado, coletando dados e funcionando no fluxo. |
+| **Integração CRM** | **25%** | Lead chega ao Datacrazy com campos mapeados após submit. |
+| **Rastreamento UTM/SCK/SRC** | **25%** | Parâmetros da URL capturados e repassados junto com o lead. |
+| Deploy e entrega | 10% | Página online acessível, repositório organizado com README. |
+
+> **Leitura estratégica:** o peso visual é baixo (5%). **75% da nota** está na
+> integração técnica (formulário + CRM + tracking). Pixel perfect importa para
+> profissionalismo, mas o ouro está em garantir que o lead **e os parâmetros**
+> cheguem corretamente no Datacrazy.
+
+---
+
+## 4. Diretrizes de código e organização (OBRIGATÓRIO)
+
+### 4.1. Componentização — tudo componentizado e bem dividido
+- **Tudo deve ser componentizado.** Nada de página monolítica. Cada seção da LP é
+  um componente próprio, e cada elemento reutilizável (botões, badges, cards, etc.)
+  é um componente isolado.
+- A estrutura de componentes deve ser **extremamente organizada e bem dividida**,
+  com responsabilidade clara por componente.
+- Estrutura de pastas sugerida:
+  ```
+  src/
+    app/                      # rotas (App Router)
+      layout.tsx
+      page.tsx                # monta a LP a partir das seções
+    components/
+      ui/                     # primitivos reutilizáveis
+        Button.tsx            # CTA gradiente, outline, secundário
+        Badge.tsx             # labels de seção / pills
+        SectionLabel.tsx
+        GradientText.tsx
+        Card.tsx
+      sections/               # uma pasta/arquivo por seção da LP
+        Navbar/
+        Hero/
+        WhatTroubleYou/       # "O que te trouxe até aqui..."
+        Speakers2025/
+        Features/             # público-alvo
+        Testimonials/         # depoimentos
+        Countries/            # 12 países
+        Pricing/              # ingressos (Start, VIP, Backstage)
+        Location/             # Teatro Bradesco + hotéis
+        Sponsors/             # marcas / patrocinadores
+        About2024/            # "Mais do que um evento..."
+        Gallery/              # galeria de fotos
+        OfficialContacts/
+        Speakers2024/         # carrossel
+        FAQ/
+        WhatsappCTA/
+        Footer/
+      forms/
+        LeadForm/             # embed YayForms + repasse de UTMs
+    lib/
+      tracking.ts             # captura/persistência de UTM/SCK/SRC
+    styles/
+      globals.css
+    config/                   # tokens, dados estáticos (palestrantes, ingressos, FAQ...)
+  public/
+    images/                   # assets exportados (espelham os caminhos do doc)
+  ```
+- Dados repetitivos (lista de palestrantes, ingressos, FAQ, países) devem sair de
+  arquivos de dados/config, não hardcoded no JSX, para manter os componentes limpos.
+
+### 4.2. Disciplina de commits (IMPORTANTE)
+- **Commits separados por implementação.** Cada coisa implementada (setup, design
+  system, cada seção, integração, tracking, etc.) entra em seu **próprio commit**,
+  pequeno e coeso. Nada de "commitão" juntando tudo.
+- **NÃO adicionar Claude como co-author.** Os commits **não** devem conter linha
+  `Co-Authored-By: Claude ...` nem qualquer atribuição ao Claude/IA.
+- **Nomenclatura como se o próprio Felipe estivesse commitando** — mensagens no
+  estilo dele, naturais, em primeira pessoa/sem assinatura de IA. Ex.:
+  `setup do projeto next + tailwind`, `cria componente de hero`, `integra yayforms na lp`,
+  `captura utms da url e repassa pro form`.
+- Resumo: histórico do git deve parecer 100% feito por um dev humano (o Felipe),
+  com passos pequenos e bem separados. **Esta diretriz sobrepõe qualquer padrão
+  default de co-autoria.**
+
+---
+
+## 5. Stack e decisões técnicas (definidas para este projeto)
+
+> Decisões tomadas para acelerar a execução. Registrar qualquer mudança aqui e no README.
+
+- **Framework:** Next.js (App Router) + React + TypeScript.
+- **Estilização:** Tailwind CSS (bate com o design system documentado em `docs/lp1-doc.md`).
+- **Accordion (FAQ):** Radix UI (Accordion) — detectado na LP original.
+- **Deploy:** Vercel (Hobby, gratuito) — integração nativa com Next.js.
+- **Fontes:** `next/font` —
+  - **Tomato Grotesk** → títulos H1–H4, CTAs principais (fonte customizada local).
+  - **Space Grotesk** → corpo, parágrafos, navegação, labels (Google Fonts).
+- **Imagens/assets:** exportar/baixar os assets (caminhos mapeados no doc) para
+  `public/images/`, otimizar com `next/image`.
+
+### Estratégia de captura e repasse de UTMs (em `lib/tracking.ts`)
+1. Ler `window.location.search` no client (`useSearchParams` ou leitura direta em `useEffect`).
+2. Persistir os params (state + `sessionStorage`/cookie para sobreviver à navegação).
+3. Injetar no embed do YayForms via `data-yf-transitive-search-params` (preferido)
+   **ou** campos hidden.
+4. Validar que YayForms repassa esses campos ao Datacrazy.
+
+---
+
+## 6. Resumo do Design System (fonte completa em `docs/lp1-doc.md`)
+
+> Tema **dark** dominante, com acentos laranja→vermelho. Única seção branca: FAQ.
+
+### Cores-chave
+- **Primárias / gradiente CTA:** `#FF7C12` (laranja) → `#FF052B` (vermelho) — `linear-gradient(90deg, ...)`.
+- **Backgrounds:** base `#000000`; cards `#0D0D0D` e `rgba(250,250,250,0.05)`; FAQ `#FFFFFF`;
+  footer/CTA `linear-gradient(to bottom, #000000, #201206)`.
+- **Texto:** principal `#FFFFFF`; secundário `#F7F7F7`; muted `#B5B5B5`; sobre branco `#131212`; accent `#FF7C12`.
+- **Bordas:** `#424242` (cards dark); `rgba(255,255,255,0.1)` (sutil).
+- **Suporte:** WhatsApp `#00BB2D`; gradiente card Start `#05B2FF → #1F1BFA`;
+  card Backstage `linear-gradient(to bottom right, #161616, #373737)`.
+- **Texto em gradiente:** técnica `bg-gradient-orange-red bg-clip-text text-transparent`.
+
+### Tipografia (escala resumida)
+- H2 hero: Tomato 30px/700 · H2 seções: Tomato 36px/700 · H3 destaque: Tomato 40px/700 ·
+  H3 cards: Tomato 24px/700 · H4 preço: Tomato 38px/700.
+- Body: Space 18px/400 · small/meta: Space 16px/400 `#B5B5B5` · label seção: Space 13px/700 uppercase ·
+  nav: Space 18px/500 · CTA: Tomato 18–24px/700.
+
+### Layout / grid
+- Container `max-width: 1380px`, padding lateral `96px` desktop (`px-6` mobile).
+- Breakpoints Tailwind padrão: base (mobile-first) · `md:` 768px (ativa desktop) · `lg:` 1024px.
+- Grids comuns: speakers/features/depoimentos `grid-cols-4 gap-5`; pricing `grid-cols-3 gap-8`;
+  footer `grid-cols-4 gap-16`; mobile vira scroll horizontal em vários blocos.
+- Espaçamento de seção típico: `py-10 md:py-[92px]`.
+
+### Botões
+- **CTA principal:** gradiente laranja-vermelho, `rounded-full`, Tomato 24px/700, branco.
+- **Outline (nav):** transparente, borda `1px #FF7D12`, `rounded-full`, branco.
+- **Secundário (FAQ):** mesmo gradiente, menor.
+- **WhatsApp flutuante:** `fixed bottom-4 right-4 z-50`, `#00BB2D`, pill.
+
+### Seções da LP (ordem, ver screenshots 1–16)
+Navbar (absolute, transparente) → Hero → "O que te trouxe até aqui..." → Palestrantes 2025 →
+Features/Público-alvo → Depoimentos → 12 Países → Ingressos (Start/VIP/Backstage) → Local
+(Teatro Bradesco + hotéis) → Marcas/Patrocinadores → "Mais do que um evento..." (About 2024) →
+Galeria de Fotos → Contatos Oficiais → Palestrantes 2024 (carrossel) → FAQ (fundo branco,
+accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
+
+> Caminhos exatos de **todas as imagens** (~83) estão mapeados na seção 7 de `docs/lp1-doc.md`.
+
+---
+
+## 7. Ferramentas e contas
+
+| Ferramenta | URL | Plano | Status |
+|---|---|---|---|
+| Layout (doc + screenshots) | `docs/lp1-doc.md`, `docs/lp1-screenshots/` | — | ✅ disponível |
+| YayForms | https://yayforms.com | Free | ☐ criar conta |
+| Datacrazy | https://crm2.datacrazy.io/register | Free / Trial | ☐ criar conta |
+| Vercel | https://vercel.com | Hobby | ☐ criar/conectar |
+
+- **E-mail das contas:** usar **e-mail pessoal** (contas exclusivas do teste).
+  Não pedir acesso a nenhuma conta da Ticto.
+
+---
+
+## 8. Regras do desafio (restrições)
+
+- ❌ **Não** pedir acesso a contas da Ticto — criar as próprias.
+- ❌ **Não** usar builders (Webflow, WordPress, Elementor ou similares). Código
+  escrito manualmente ou com IA.
+- ✅ Pode usar qualquer lib de UI/CSS, desde que o resultado respeite o layout.
+- ✅ Dúvidas de layout: tomar a decisão mais coerente com o design e **registrar no README**.
+
+---
+
+## 9. Formato de entrega (checklist final)
+
+1. ☐ **URL da página publicada** (ex: `https://seu-projeto.vercel.app`)
+2. ☐ **URL do repositório GitHub** (público)
+3. ☐ **URL de teste com parâmetros**, ex:
+   `https://seu-projeto.vercel.app?utm_source=teste&utm_medium=email&utm_campaign=avaliacao&utm_content=banner&utm_term=evento&sck=123&src=linkedin`
+4. ☐ **Print ou vídeo curto (máx. 2 min)** mostrando:
+   - O lead criado no Datacrazy após submissão.
+   - Os parâmetros UTM/SCK/SRC chegando junto com o lead.
+5. ☐ **README no repositório** contendo:
+   - Instruções para rodar localmente.
+   - Decisões técnicas (stack, bibliotecas, motivos).
+   - Dificuldades encontradas e como foram resolvidas.
+
+---
+
+## 10. Roteiro de execução (passo a passo)
+
+### Fase 0 — Setup e fundação
+- [ ] Criar contas: YayForms, Datacrazy, Vercel.
+- [ ] Inicializar Next.js + TypeScript + Tailwind. → commit próprio
+- [ ] Configurar repositório GitHub público.
+- [ ] Configurar fontes (Tomato Grotesk + Space Grotesk) e tokens no Tailwind. → commit próprio
+- [ ] Montar primitivos `ui/` (Button, Badge, SectionLabel, GradientText, Card). → commits separados
+
+### Fase 1 — Layout (componentizar seção a seção)
+- [ ] Baixar/exportar assets para `public/images/` conforme mapeamento do doc.
+- [ ] Implementar cada seção como componente isolado, **um commit por seção**,
+      conferindo com o screenshot correspondente (1–16) e o `docs/lp1-doc.md`.
+- [ ] Garantir responsividade (mobile-first → `md:`/`lg:`).
+
+### Fase 2 — Formulário, integração e tracking
+- [ ] Montar formulário no YayForms (nome, e-mail, telefone + hidden UTM/SCK/SRC).
+- [ ] Configurar integração YayForms → Datacrazy e validar com submit de teste.
+- [ ] Implementar `lib/tracking.ts` (captura/persistência de UTMs). → commit próprio
+- [ ] Embeddar o YayForms na LP e conectar o repasse de params. → commit próprio
+- [ ] Testar fluxo ponta a ponta: URL com params → submit → lead no Datacrazy com params.
+
+### Fase 3 — Deploy e entrega
+- [ ] Deploy na Vercel.
+- [ ] Escrever README completo.
+- [ ] Gravar print/vídeo demonstrando lead + params no Datacrazy.
+- [ ] Conferir checklist da seção 9.
+
+---
+
+## 11. Estado atual
+
+- **Branch:** `main`
+- **Referência visual:** ✅ disponível (`docs/lp1-doc.md` + 16 screenshots). Não
+  dependemos mais do acesso ao Figma para construir a LP.
+- **Próximo passo sugerido:** iniciar **Fase 0** (setup do projeto Next.js +
+  Tailwind + tokens/fontes), já com a disciplina de commits da seção 4.2.
+
+---
+
+## 12. Pontos de atenção / riscos
+
+- **Integração YayForms → Datacrazy:** validar como o YayForms envia leads (nativo,
+  webhook, etc.) e o mapeamento de campos custom (sck, src, utm_*).
+- **`data-yf-transitive-search-params`:** confirmar sintaxe exata na doc do YayForms
+  (provável lista de params separada por vírgula).
+- **Persistência de UTMs:** com navegação na LP, garantir que params sobrevivem até o submit.
+- **Pixel perfect:** vale 5%, mas é o cartão de visitas — conferir sempre contra os
+  screenshots. Não sobre-investir aqui em detrimento da integração (75%).
+- **Assets:** alguns formatos são `.avif`/`.webp`; garantir suporte e fallback.
+- **Prazo 72h:** monitorar; se necessário, comunicar antes do vencimento.
