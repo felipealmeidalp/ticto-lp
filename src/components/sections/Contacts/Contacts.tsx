@@ -13,12 +13,12 @@ export function Contacts() {
       id="contatos"
       className="flex flex-col items-center overflow-hidden bg-black"
     >
-      <div className="mx-auto flex w-full max-w-[1425px] flex-col items-center justify-between gap-[42px] px-6 py-[42px] md:flex-row md:px-12 md:py-[92px]">
+      <div className="mx-auto flex w-full max-w-[1520px] flex-col items-center justify-between gap-[42px] px-6 py-[42px] md:flex-row md:px-24 md:py-[92px]">
         {/* Coluna esquerda */}
         <div className="flex w-full max-w-[742px] flex-col gap-[34px]">
           {/* Cabeçalho */}
           <div className="flex flex-col gap-[20px] md:gap-[16px]">
-            <div className="mx-auto inline-block max-w-[171px] rounded-[209px] border border-gray-300/10 bg-gray-300/5 px-4 py-1.5 text-center font-sans text-[12px] font-bold uppercase leading-[18px] tracking-[0.3px] md:mx-0">
+            <div className="mx-auto inline-block max-w-[171px] rounded-[209px] border border-[#fafafa]/10 bg-[#fafafa]/5 px-4 py-1.5 text-center font-sans text-[12px] font-bold uppercase leading-[18px] tracking-[0.3px] md:mx-0">
               <span className="text-gradient-cta">Contatos oficiais</span>
             </div>
             <div className="flex flex-row-reverse items-center gap-[8px] md:flex-row">
