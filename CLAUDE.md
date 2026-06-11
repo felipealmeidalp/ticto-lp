@@ -364,14 +364,22 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
      Bradesco) + grid 2×2 de hotéis, bg do teatro + glow vermelho.
 - **Todas as seções da LP já estão implementadas** (Brands, About2024, Gallery,
   Contacts, Speakers2024, FAQ, WhatsappCTA, Footer também existem em `page.tsx`).
-- **Fase atual = REVISÃO pixel-perfect (§13), seção por seção, desktop primeiro.**
-  Já revisadas/aprovadas pelo Felipe: **Navbar, Hero, "O que te trouxe...",
-  Palestrantes 2025, Público-alvo, Depoimentos, 12 Países, Ingressos.**
-  **➡️ Próxima a revisar: `Location` (Local — Teatro Bradesco + hotéis).** Depois:
-  Brands → About2024 → Gallery → Contacts → Speakers2024 → FAQ → WhatsappCTA → Footer.
-  O Felipe manda o HTML renderizado do original de cada seção (ou buscar em
-  `lp3.outlierxp.com.br`); seguir o processo do §13 (comparar classe a classe + medir
-  com Playwright + corrigir + re-medir + screenshot + pedir permissão p/ commitar).
+- **✅ REVISÃO PIXEL-PERFECT DESKTOP CONCLUÍDA.** Todas as seções já foram revisadas
+  e aprovadas pelo Felipe no **desktop** (Navbar, Hero, "O que te trouxe...",
+  Palestrantes 2025, Público-alvo, Depoimentos, 12 Países, Ingressos, Local, Brands,
+  About2024, Gallery, Contacts, Speakers2024, FAQ, WhatsappCTA, Footer), seguindo o
+  processo do §13.
+- **➡️ Fase atual = REVISÃO pixel-perfect MOBILE (§13), seção por seção.** Mesmíssimo
+  processo do §13, **mas olhando exclusivamente para o mobile** (viewport mobile, ex.:
+  **375×812**, no breakpoint base do Tailwind, antes do `md:`). Reabrir cada seção na
+  ordem da LP e comparar **classe a classe + medir com Playwright** o NOSSO contra o
+  original em `lp3.outlierxp.com.br` **em viewport mobile**, corrigir, re-medir,
+  screenshot e pedir permissão p/ commitar. O Felipe manda o HTML renderizado do
+  original (ou buscar no site de referência).
+  **➡️ Próxima a revisar (mobile): `Navbar` + `Hero`** (recomeçar do topo da LP).
+  Atenção especial às **pendências de mobile** já anotadas no fim do §13 (menu
+  hamburger do header; altura fixa do hero que vale só no desktop) e aos blocos que
+  no desktop são grid e **no mobile viram scroll horizontal**.
 
 ### Convenções firmadas (REUSAR nas próximas seções)
 - **Botões CTA (3 tipos, NÃO confundir):**
@@ -432,6 +440,12 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 > fidelidade de uma seção SEGUE este processo.** A regra de ouro é: **medir, não
 > chutar.** Nada de conclusão "no olho" — comparar números computados do nosso
 > render contra os do original.
+>
+> **⚠️ Status: a revisão DESKTOP está concluída (todas as seções aprovadas).** A fase
+> atual aplica este mesmíssimo processo **no MOBILE**: abrir os dois sites em **viewport
+> mobile (375×812)** — abaixo do breakpoint `md:` (768px) — e medir/comparar as classes
+> do estado base (mobile-first), não as `md:`. Tudo abaixo continua valendo; onde se lê
+> "1440×900 desktop", usar o viewport mobile na fase mobile.
 
 ### 13.1. Fontes de verdade para a revisão (ordem)
 1. **HTML renderizado do site ORIGINAL** — é a fonte mais confiável (mais até que a
@@ -544,6 +558,10 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
   no **grid dos cards**, não na `<section>` (usar `[data-section="tickets"]`). E há vários
   `a[href="#ingressos"]` (link do menu + CTAs de cada seção) → filtrar por seção/contexto.
 
-> **Pendências de mobile anotadas** (fazer quando partirmos pro mobile): **menu
-> hamburger** do header (dialog/drawer Radix — hoje não existe) e **revisar a altura
-> fixa do hero** (`md:h-[761px]` vale só no desktop; o mobile segue altura natural).
+> **Pendências de mobile — AGORA EM ESCOPO (fase atual):** **menu hamburger** do
+> header (dialog/drawer Radix — hoje não existe) e **revisar a altura fixa do hero**
+> (`md:h-[761px]` vale só no desktop; o mobile segue altura natural). Além dessas,
+> conferir em cada seção: blocos que no desktop são `grid` e **no mobile viram scroll
+> horizontal** (speakers, depoimentos, ingressos, países...), CTAs em largura full no
+> mobile, paddings de seção (`py-10` mobile vs `md:py-[92px]`) e quebras de título
+> (`<br className="hidden md:block" />` etc.). Medir sempre o estado base, não as `md:`.
