@@ -124,6 +124,20 @@ export function Button({
   }
 
   if (href !== undefined) {
+    // Âncoras da própria página (#secao) usam <a> nativo para herdar o scroll
+    // suave do CSS (scroll-behavior: smooth); rotas reais usam o <Link> do Next.
+    if (href.startsWith("#")) {
+      return (
+        <a
+          href={href}
+          className={classes}
+          {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
+        >
+          {content}
+        </a>
+      );
+    }
+
     return (
       <Link
         href={href}

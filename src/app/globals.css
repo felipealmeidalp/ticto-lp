@@ -85,6 +85,14 @@
 }
 
 /* === Base === */
+@layer base {
+  html {
+    /* Rolagem suave para todas as âncoras (#palestrantes, #ingressos, ...) */
+    scroll-behavior: smooth;
+    scroll-padding-top: 1.5rem;
+  }
+}
+
 body {
   background-color: var(--color-background);
   color: var(--color-foreground);
