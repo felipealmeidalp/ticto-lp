@@ -66,6 +66,54 @@ function TestimonialCard({
   );
 }
 
+/**
+ * Card de depoimento — variante MOBILE (carrossel). Mesmo conteúdo do desktop,
+ * mas com o estilo do original no mobile: fundo `white/5`, padding interno
+ * `px-[24px] py-[32px]`, título 20px e citação 23px. Largura fixa pro snap.
+ */
+function TestimonialCardMobile({
+  testimonial,
+  onPlay,
+}: {
+  testimonial: Testimonial;
+  onPlay: () => void;
+}) {
+  return (
+    <div className="w-[85vw] min-w-[85vw] max-w-[340px] flex-shrink-0 snap-start overflow-hidden rounded-xl border border-[#424242] bg-white/5 backdrop-blur-[670px]">
+      <button
+        type="button"
+        onClick={onPlay}
+        aria-label={`Assistir ao depoimento de ${testimonial.name}`}
+        className="relative h-[178px] w-full cursor-pointer"
+      >
+        <Image
+          src={testimonial.thumb}
+          alt={`Capa do vídeo de ${testimonial.name}`}
+          fill
+          sizes="340px"
+          className="object-cover"
+        />
+        <span className="absolute inset-0 flex items-center justify-center">
+          <PlayIcon />
+        </span>
+      </button>
+
+      <div className="flex flex-col px-[24px] py-[32px]">
+        <h3 className="mb-1.5 font-tomato text-[20px] font-bold leading-tight text-[#f7f7f7]">
+          {testimonial.name}
+        </h3>
+        <span className="font-sans text-[15px] font-normal leading-tight text-muted">
+          {testimonial.role}
+        </span>
+        <div className="my-8 h-px w-full bg-[#424242]" />
+        <p className="font-sans text-[23px] font-normal leading-tight text-muted">
+          {testimonial.quote}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /** Popup com o player do YouTube. Fecha no backdrop, no X ou com Esc. */
 function VideoModal({
   testimonial,
@@ -146,7 +194,21 @@ export function Testimonials() {
           que já passaram pelo nosso evento
         </h2>
 
-        <div className="flex w-full flex-col gap-5 md:flex-row md:justify-between">
+        {/* Mobile: carrossel horizontal com snap (full-bleed). */}
+        <div className="relative z-10 -mx-6 w-screen px-4 md:hidden">
+          <div className="flex snap-x snap-mandatory space-x-4 overflow-x-auto pb-7 pt-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {testimonials.map((testimonial) => (
+              <TestimonialCardMobile
+                key={testimonial.name}
+                testimonial={testimonial}
+                onPlay={() => setActive(testimonial)}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Desktop: grid de 4 colunas (inalterado). */}
+        <div className="hidden w-full gap-5 md:flex md:flex-row md:justify-between">
           {testimonials.map((testimonial) => (
             <TestimonialCard
               key={testimonial.name}
