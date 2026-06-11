@@ -3,9 +3,24 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
-import { Button } from "@/components/ui";
+import { CTAButton } from "@/components/ui";
 import { event } from "@/config/event";
 import { testimonials, type Testimonial } from "@/config/testimonials";
+
+/** Botão de play (círculo translúcido + triângulo) sobreposto à thumbnail. */
+function PlayIcon() {
+  return (
+    <svg
+      className="h-16 w-16 text-white opacity-90"
+      fill="currentColor"
+      viewBox="0 0 84 84"
+      aria-hidden
+    >
+      <circle cx="42" cy="42" r="42" fill="#000" opacity="0.6" />
+      <polygon points="34,27 60,42 34,57" fill="#fff" />
+    </svg>
+  );
+}
 
 /** Card de depoimento: thumbnail clicável (abre o vídeo) + nome, cargo e citação. */
 function TestimonialCard({
@@ -16,47 +31,38 @@ function TestimonialCard({
   onPlay: () => void;
 }) {
   return (
-    <article className="flex w-[280px] shrink-0 flex-col overflow-hidden rounded-xl border border-[#424242] bg-[#0d0d0d] md:w-auto">
+    <div className="flex w-full flex-col gap-8 overflow-hidden rounded-xl border border-[#424242] bg-[#0D0D0D] pb-8 md:flex-1">
       <button
         type="button"
         onClick={onPlay}
         aria-label={`Assistir ao depoimento de ${testimonial.name}`}
-        className="group relative aspect-video w-full cursor-pointer"
+        className="relative h-[176px] w-full cursor-pointer"
       >
         <Image
           src={testimonial.thumb}
-          alt={testimonial.name}
+          alt={`Capa do vídeo de ${testimonial.name}`}
           fill
-          sizes="(min-width: 768px) 25vw, 280px"
+          sizes="(min-width: 768px) 25vw, 340px"
           className="object-cover"
         />
-        <span className="absolute inset-0 grid place-items-center bg-black/10 transition-colors duration-200 group-hover:bg-black/30">
-          <Image
-            src="/images/out25_play.svg"
-            alt=""
-            aria-hidden
-            width={60}
-            height={60}
-            className="h-[60px] w-[60px] transition-transform duration-300 group-hover:scale-110"
-          />
+        <span className="absolute inset-0 flex items-center justify-center">
+          <PlayIcon />
         </span>
       </button>
 
-      <div className="flex flex-col gap-7 p-6 pb-8">
-        <div className="flex flex-col gap-1">
-          <h3 className="font-tomato text-xl font-bold text-white md:text-[24px]">
-            {testimonial.name}
-          </h3>
-          <p className="font-sans text-sm text-muted md:text-base">
-            {testimonial.role}
-          </p>
-        </div>
-        <div className="h-0.5 w-full bg-white/15" />
-        <p className="font-sans text-base leading-relaxed text-white md:text-lg">
+      <div className="flex flex-col px-6">
+        <h3 className="mb-1.5 font-tomato text-2xl font-bold leading-tight text-[#f7f7f7]">
+          {testimonial.name}
+        </h3>
+        <span className="font-sans text-[15px] font-normal leading-tight text-muted">
+          {testimonial.role}
+        </span>
+        <div className="my-8 h-px w-full bg-[#424242]" />
+        <p className="font-sans text-[15px] font-normal leading-tight text-muted md:text-[20px]">
           {testimonial.quote}
         </p>
       </div>
-    </article>
+    </div>
   );
 }
 
@@ -122,25 +128,25 @@ function VideoModal({
 }
 
 /**
- * Seção Depoimentos: título com destaques em laranja/vermelho, 4 cards de vídeo
- * (cada um abre um popup com o vídeo do YouTube) e CTA.
+ * Seção Depoimentos: título com destaque em gradiente, 4 cards de vídeo (cada um
+ * abre um popup com o vídeo do YouTube) e CTA. Container fiel ao original
+ * (largura cheia + px-96 no desktop). Fundo vem do wrapper compartilhado (palco).
  */
 export function Testimonials() {
   const [active, setActive] = useState<Testimonial | null>(null);
 
   return (
-    <section id="depoimentos" className="py-12 md:py-[92px]">
-      <div className="mx-auto w-full max-w-[1450px] px-6 md:px-12">
-        <h2 className="mx-auto max-w-[720px] text-center font-tomato text-[26px] font-bold leading-[1.2] text-white md:text-[36px] md:leading-[46px]">
+    <section id="depoimentos" className="py-[42px] md:py-[92px]">
+      <div className="mx-auto flex w-full max-w-[1520px] flex-col items-center gap-[42px] px-6 md:gap-[64px] md:px-24">
+        <h2 className="max-w-[340px] text-center font-tomato text-[23px] font-bold leading-[115%] text-white md:max-w-[556px] md:text-[36px] md:leading-[46px]">
           Conheça{" "}
-          <span className="text-primary">algumas das</span>
-          <br className="hidden md:block" />
-          <span className="text-primary-end">histórias de Outliers</span> que já
-          <br className="hidden md:block" />
-          passaram pelo nosso evento
+          <span className="text-gradient-cta">
+            algumas das histórias de Outliers
+          </span>{" "}
+          que já passaram pelo nosso evento
         </h2>
 
-        <div className="mt-10 flex gap-4 overflow-x-auto pb-4 md:mt-14 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:pb-0">
+        <div className="flex w-full flex-col gap-5 md:flex-row md:justify-between">
           {testimonials.map((testimonial) => (
             <TestimonialCard
               key={testimonial.name}
@@ -150,11 +156,7 @@ export function Testimonials() {
           ))}
         </div>
 
-        <div className="mt-10 flex justify-center md:mt-14">
-          <Button href={event.ticketsHref} variant="cta">
-            {event.hero.cta}
-          </Button>
-        </div>
+        <CTAButton href={event.ticketsHref}>{event.hero.cta}</CTAButton>
       </div>
 
       {active ? (
