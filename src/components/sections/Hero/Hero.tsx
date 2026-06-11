@@ -1,4 +1,4 @@
-import { Container } from "@/components/ui";
+import { Container, CTAButton } from "@/components/ui";
 import { event } from "@/config/event";
 
 /** Stops laranja→vermelho usados nos gradientes dos ícones. */
@@ -138,35 +138,6 @@ function LocationIcon() {
   );
 }
 
-/** Seta diagonal (↗) do CTA do hero — só aparece no mobile (md:hidden). */
-function ArrowIcon() {
-  return (
-    <svg
-      width="24"
-      height="25"
-      viewBox="0 0 24 25"
-      fill="none"
-      aria-hidden
-      className="transition-all duration-700 group-hover:inline group-hover:opacity-100 md:hidden md:opacity-0"
-    >
-      <path
-        d="M16.95 7.42969L7.05005 17.2466"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M10 7.38086L16.95 7.42945L17 14.3221"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 /**
  * Hero da LP. O fundo (`out25-new-bghero.avif`, 1920×810) já traz os palestrantes
  * e o glow embutidos: é renderizado como `background-image` em largura fixa de
@@ -192,20 +163,9 @@ export function Hero() {
           </div>
 
           {/* CTA */}
-          <a
-            href={ticketsHref}
-            className="order-3 flex max-w-[360px] items-center md:order-2 md:w-full"
-          >
-            <button
-              type="button"
-              className="group inline-flex w-full max-w-[300px] items-center justify-center gap-2 overflow-hidden rounded-[1000px] border border-[#FF7D12] bg-gradient-cta px-4 py-4 text-center font-tomato text-[20px] font-bold text-white shadow-[0px_4px_7px_0px_rgba(0,0,0,0.10)] transition-all duration-1000 ease-in-out hover:border-white hover:bg-white hover:bg-none hover:text-black md:max-w-[360px] md:px-6 md:text-[24px]"
-            >
-              <span className="inline-block font-sans transition-transform duration-700 md:group-hover:-translate-x-1">
-                {hero.cta}
-              </span>
-              <ArrowIcon />
-            </button>
-          </a>
+          <CTAButton href={ticketsHref} className="order-3 md:order-2">
+            {hero.cta}
+          </CTAButton>
 
           {/* Data + local */}
           <div className="order-3 flex flex-col gap-[11px]">

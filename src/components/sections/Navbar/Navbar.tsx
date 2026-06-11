@@ -45,7 +45,7 @@ export function Navbar() {
             original; a altura vem do stretch do container (= altura do logo). */}
         <a
           href={event.ticketsHref}
-          className="group hidden w-full max-w-[242px] items-center justify-center rounded-[1000px] border border-[#FF7D12] bg-gradient-cta text-center font-tomato text-base font-bold leading-tight text-white shadow-[0px_4px_7px_0px_rgba(0,0,0,0.10)] transition-all duration-1000 ease-in-out hover:border-white hover:bg-white hover:bg-none hover:text-black md:inline-flex md:text-lg"
+          className="group hidden w-full max-w-[242px] items-center justify-center rounded-[1000px] border border-[#FF7D12] bg-gradient-cta text-center font-tomato text-base font-bold leading-tight text-white shadow-[0px_4px_7px_0px_rgba(0,0,0,0.10)] transition-all duration-150 ease-in-out hover:border-white hover:bg-white hover:bg-none hover:text-black md:inline-flex md:text-lg"
         >
           {event.hero.cta}
         </a>
