@@ -1,6 +1,6 @@
 import { Button, Container, GradientText, SectionLabel } from "@/components/ui";
 
-export default function Home() {
+export default function Lp1Page() {
   return (
     <Container className="flex min-h-screen flex-col items-center justify-center gap-8 text-center">
       <SectionLabel>Outlier Experience 2025</SectionLabel>

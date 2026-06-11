@@ -98,16 +98,22 @@ Tudo que descreve o desafio e o layout está dentro de `docs/`:
 - Estrutura de pastas sugerida:
   ```
   src/
+    proxy.ts                  # redireciona "/" → "/lp1" (Next 16: antigo middleware.ts)
     app/                      # rotas (App Router)
-      layout.tsx
-      page.tsx                # monta a LP a partir das seções
+      layout.tsx             # layout global (fontes, metadata) — vale p/ todas as LPs
+      lp1/
+        page.tsx             # LP1 (Outlier Experience) — monta as seções
+      # lp2/ (futuro)        # próxima landing page
     components/
       ui/                     # primitivos reutilizáveis
         Button.tsx            # CTA gradiente, outline, secundário
         Badge.tsx             # labels de seção / pills
         SectionLabel.tsx
         GradientText.tsx
+        Container.tsx
+        Section.tsx
         Card.tsx
+        index.ts              # barrel de exports
       sections/               # uma pasta/arquivo por seção da LP
         Navbar/
         Hero/
@@ -138,6 +144,17 @@ Tudo que descreve o desafio e o layout está dentro de `docs/`:
   ```
 - Dados repetitivos (lista de palestrantes, ingressos, FAQ, países) devem sair de
   arquivos de dados/config, não hardcoded no JSX, para manter os componentes limpos.
+
+### 4.3. Roteamento multi-LP
+- O projeto hospeda **múltiplas landing pages**: cada uma em sua rota (`/lp1`,
+  depois `/lp2`, ...). Cada LP é uma pasta em `src/app/<lpN>/`.
+- A **raiz `/` redireciona automaticamente para a LP atual** (`/lp1`) via
+  `src/proxy.ts` (no Next.js 16 o `middleware.ts` foi renomeado para **`proxy.ts`** —
+  mesma função). O `config.matcher: "/"` faz o proxy rodar só na raiz; as demais
+  rotas passam direto. Redirect verificado: `/` → 307 → `/lp1`.
+- A `src/app/page.tsx` da raiz **não existe** de propósito — quem serve `/` é o redirect.
+- Ao adicionar a LP2, basta criar `src/app/lp2/` (e, se virar a principal, ajustar o
+  destino do redirect no `proxy.ts`).
 
 ### 4.2. Disciplina de commits (IMPORTANTE)
 - **Commits separados por implementação.** Cada coisa implementada (setup, design
@@ -311,11 +328,12 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 - **Já pronto:** projeto Next scaffoldado; design system (fontes + tokens); 88
   assets em `public/images/`; primitivos `ui/` (Button, Badge, SectionLabel,
   GradientText, Container, Section, Card) + helper `cn()`; estrutura de pastas
-  (`components/{ui,sections,forms}`, `lib/`, `config/`). `page.tsx` é um placeholder
-  que exercita os primitivos. Build passando.
-- **Próximo passo sugerido:** iniciar a **Fase 1 — seções**, começando por
-  Navbar + Hero (screenshots 1–2), **um commit por seção**, reaproveitando os
-  primitivos e movendo dados estáticos para `src/config`.
+  (`components/{ui,sections,forms}`, `lib/`, `config/`); **roteamento multi-LP**:
+  LP1 em `src/app/lp1/` e `/` → `/lp1` via `src/proxy.ts`. A `lp1/page.tsx` é um
+  placeholder que exercita os primitivos. Build passando, redirect verificado.
+- **Próximo passo sugerido:** iniciar a **Fase 1 — seções** dentro de `lp1/`,
+  começando por Navbar + Hero (screenshots 1–2), **um commit por seção**,
+  reaproveitando os primitivos e movendo dados estáticos para `src/config`.
 
 ---
 
