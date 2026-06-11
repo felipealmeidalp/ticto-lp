@@ -15,7 +15,7 @@ export function WhatsappCTA() {
       className="flex flex-col items-center overflow-hidden bg-gradient-to-b from-black to-[#201206]"
     >
       <Container className="flex flex-col items-center justify-center py-[42px] md:py-[92px]">
-        <div className="inline-block rounded-[209px] border border-gray-300/10 bg-gray-300/5 px-4 py-1.5 text-center font-sans text-[12px] font-bold uppercase leading-[18px] tracking-[0.3px]">
+        <div className="inline-block rounded-[209px] border border-[#fafafa]/10 bg-[#fafafa]/5 px-4 py-1.5 text-center font-sans text-[12px] font-bold uppercase leading-[18px] tracking-[0.3px]">
           <span className="text-gradient-cta">Grupo WhatsApp</span>
         </div>
 
@@ -29,7 +29,7 @@ export function WhatsappCTA() {
           rel="noopener noreferrer"
           className="w-full max-w-[300px]"
         >
-          <button className="flex w-full flex-row items-center justify-center gap-[7px] rounded-full border-2 border-[#FF7D12] bg-gradient-cta px-4 py-4 font-tomato text-sm font-bold leading-tight text-white shadow-[0px_4px_7px_0px_rgba(0,0,0,0.10)] transition-colors hover:border-black hover:bg-white hover:bg-none hover:text-black md:px-6 md:text-lg">
+          <button className="flex w-full flex-row items-center justify-center gap-[7px] rounded-full border-2 border-[#FF7D12] bg-gradient-cta px-4 py-4 font-tomato text-sm font-bold leading-tight text-white shadow-[0px_4px_7px_0px_rgba(0,0,0,0.10)] transition-colors hover:border-black hover:bg-white hover:bg-none hover:text-black md:px-6 md:text-lg md:leading-7">
             Entrar na comunidade
             <WhatsappIcon />
           </button>
