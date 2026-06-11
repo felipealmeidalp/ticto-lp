@@ -344,14 +344,16 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
   **roteamento multi-LP**: LP1 em `src/app/lp1/`, `/` → `/lp1` via `src/proxy.ts`.
 - **Seções já implementadas em `lp1/page.tsx`** (commitadas, 1 por seção):
   1. **Navbar** (`sections/Navbar`) + **Hero** (`sections/Hero`) — screenshots 1.
-  2. **"O que te trouxe até aqui..."** (`sections/WhatTroubleYou`) — vídeo é
-     **placeholder** (não havia embed/link na doc; trocar por player real depois).
+  2. **"O que te trouxe até aqui..."** (`sections/WhatTroubleYou`) — **vídeo real**
+     (iframe YouTube `fxBRZhmw_6o`, autoplay/mudo/sem controles, overlay de play +
+     barras letterbox `out25_play.svg`).
   3. **Palestrantes 2025** (`sections/Speakers2025` + `config/speakers.ts`).
   4. **Público-alvo** (`sections/Features` + `config/features.ts`) e
-  5. **Depoimentos** (`sections/Testimonials` + `config/testimonials.ts`) —
-     **compartilham o bg `out25-bg-public_small.avif`** (na `page.tsx`, via
-     `next/image fill`). Depoimentos tem **modal de vídeo do YouTube** (client
-     component) com os 4 IDs reais.
+  5. **Depoimentos** (`sections/Testimonials` + `config/testimonials.ts`) — junto com
+     Palestrantes 2025, **compartilham UM wrapper com `background-image` CSS** na
+     `page.tsx` (`out25-bg-public_small.avif`, `bg-bottom`/`100% auto`/`no-repeat`,
+     ancorado na BASE) — **NÃO** `next/image fill`. Depoimentos tem **modal de vídeo
+     do YouTube** (client) com 4 IDs reais.
   6. **12 Países** (`sections/Countries` + `config/countries.ts`) — bg da Terra,
      12 bandeiras circulares (flags renomeadas p/ `br.svg` etc.) + **vetor "2"**
      translúcido que **cruza a divisa** p/ a próxima seção + degradê base→preto.
@@ -360,20 +362,35 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
      conteúdo. Fundo transparente + `z-10` p/ o vetor "2" transparecer.
   8. **Local** (`sections/Location` + `config/hotels.ts`) — card de vidro (Teatro
      Bradesco) + grid 2×2 de hotéis, bg do teatro + glow vermelho.
-- **Próximo passo:** **Seção Marcas/Patrocinadores** (Realização Ticto + Apoio +
-  logos de mídia, em `public/images/brands/`). Depois: About 2024 → Galeria →
-  Contatos → Palestrantes 2024 → FAQ → WhatsApp CTA → Footer.
+- **Todas as seções da LP já estão implementadas** (Brands, About2024, Gallery,
+  Contacts, Speakers2024, FAQ, WhatsappCTA, Footer também existem em `page.tsx`).
+- **Fase atual = REVISÃO pixel-perfect (§13), seção por seção, desktop primeiro.**
+  Já revisadas/aprovadas pelo Felipe: **Navbar, Hero, "O que te trouxe...",
+  Palestrantes 2025, Público-alvo, Depoimentos, 12 Países, Ingressos.**
+  **➡️ Próxima a revisar: `Location` (Local — Teatro Bradesco + hotéis).** Depois:
+  Brands → About2024 → Gallery → Contacts → Speakers2024 → FAQ → WhatsappCTA → Footer.
+  O Felipe manda o HTML renderizado do original de cada seção (ou buscar em
+  `lp3.outlierxp.com.br`); seguir o processo do §13 (comparar classe a classe + medir
+  com Playwright + corrigir + re-medir + screenshot + pedir permissão p/ commitar).
 
 ### Convenções firmadas (REUSAR nas próximas seções)
-- **Botão (`ui/Button`):** hover de TODO CTA = **fundo branco + texto preto**. A
-  prop `arrow` controla a seta ↗: `true` (padrão) = aparece no hover com espaço já
-  reservado (largura não muda, texto desliza); **`"always"`** = seta sempre visível
-  ao lado do texto (CTAs de ingressos/local); `false` = sem seta (botão do header).
-  Size **`card`** = full-width, fonte/padding menores (botões dentro de cards).
-  Não recriar isso por seção — já está no componente.
-- **Largura:** seções padrão usam `Container` (max-w 1380 / px-96). MAS seções de
-  **cards largos** (Features, Depoimentos, Ingressos, Local) usam wrapper próprio
-  `mx-auto w-full max-w-[1450px] px-6 md:px-12` — cards mais largos, perto da borda.
+- **Botões CTA (3 tipos, NÃO confundir):**
+  - **`ui/CTAButton`** = CTA "Garantir meu ingresso" do CORPO das seções (Hero,
+    Palestrantes, Público, Depoimentos...): gradiente + borda `#FF7D12` + shadow,
+    **150ms**, **seta ↗ que surge no hover** (`arrow` true por padrão), 360px. É o
+    padrão — **reusar, não inlinar**. `arrow={false}` p/ casos sem seta.
+  - **Navbar**: CTA próprio inline (242px fixo, **SEM seta** — o único grande assim).
+  - **`BuyButton`** (dentro do `Pricing`): botão de compra do card — gradiente **SEM
+    borda**, `rounded-[82.67px]`, **seta ↗ SEMPRE visível**, `transition-colors` 150ms,
+    `md:leading-7` (altura 60px), hover `bg-white`/`text-neutral-900`.
+  - `ui/Button` (cva, props `arrow`/`size`) ainda existe p/ casos genéricos, mas
+    **prefira os CTAs acima** (são os fiéis ao original).
+- **Largura (container REAL do site):** `mx-auto w-full max-w-[1520px] px-6 md:px-24`
+  (px-24 = 96px), **sem teto abaixo de 1520** → conteúdo 1248 em 1440; em telas largas
+  trava em 1520 (margens crescem, cards não grudam na borda). Blocos de **cards largos**
+  (Ingressos, Depoimentos) usam **wrapper interno `max-w-[1174px]`**. ⚠️ O antigo
+  `max-w-[1450px] px-12` estava ERRADO (ver §13.4). Seções de texto centrado podem usar
+  o `Container` (max-w-1380/px-96) sem problema (o texto é mais estreito mesmo).
 - **Elemento que cruza a divisa de 2 seções** (ex.: vetor "2" Países→Ingressos):
   mora na 1ª seção (sem `overflow-hidden`), transborda; a 2ª seção fica com **fundo
   transparente + `z-10`** p/ o elemento transparecer por baixo, conteúdo por cima.
@@ -486,6 +503,46 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
   Sintoma: regra correta no arquivo, mas **ausente no CSS servido** (computed volta o
   default). Forçar recompile (ex.: envolver em `@layer base { ... }` / reeditar) e
   **confirmar no CSS servido** que a regra está lá.
+- **⚠️ Nosso Tailwind v4 ≠ o v3 do original (a maior fonte de bugs sutis):** o mesmo
+  nome de classe pode render DIFERENTE. **Regra de ouro: medir o COMPUTED (cor exata,
+  `transitionDuration`, `lineHeight`, `fontSize`), nunca confiar no nome da classe.**
+  Casos já pegos:
+  - **Cores nomeadas diferem:** `gray-300` do original = **`#FAFAFA`** (customizado);
+    no nosso v4 `gray-300` = `#d1d5db` (default, mais escuro/frio). Ex.: fundo dos
+    cards/pills de ingressos é `rgba(250,250,250,0.05)` → usar **`#fafafa`** explícito
+    (`bg-[#fafafa]/5`), não `gray-300`. **Sempre medir o `backgroundColor` computado.**
+  - **`line-height` na cascata:** `text-lg` traz line-height `28px`; no v3 deles o
+    `text-lg` vence o `leading-none`, no nosso v4 o `leading-none` vence (18px). Resultado:
+    botão 3px mais baixo. Replicar o render real forçando **`md:leading-7`** (28px).
+  - **Duração de transição (shadcn quirk):** botões do original têm `duration-[1000ms]`
+    ou `duration-[500ms]` na classe, MAS o `transition-colors` da base shadcn (150ms)
+    **vence na cascata** → o site renderiza **150ms**. Replicar **150ms** (medir, não ler
+    a classe). Vale p/ TODOS os CTAs.
+  - `group-hover:inline` vence `md:hidden` por especificidade (em v3 e v4) → a seta ↗ do
+    CTA **aparece no hover no desktop** (medir `display`/`opacity` em repouso vs hover).
+- **Background compartilhado por VÁRIAS seções (CSS, não `<img>`):** o original aplica
+  **`background-image` CSS num único `<div>`/`<section>` que envolve N seções**, com
+  `bg-no-repeat` + tamanho/âncora fixos — **nunca `<Image fill object-cover>`**. Padrões
+  vistos: Palestrantes+Público+Depoimentos = 1 wrapper com `bg-[length:100%_auto]
+  bg-bottom` (palco ancorado na BASE; topo fica preto); Países = `bg-[length:1920px_auto]
+  bg-top` na própria section (Terra ancorada no TOPO). Medir `backgroundSize`/`Position`.
+- **Container real do site = `max-w-[1520px]` + `px-96` (sem teto abaixo de 1520):** em
+  1440 → conteúdo **1248px**; em telas largas trava em 1520 (margens crescem). Blocos de
+  cards largos (Ingressos, Depoimentos) ficam num **wrapper interno `max-w-[1174px]`**.
+  ⚠️ A convenção antiga `max-w-[1450px] px-12` estava ERRADA (cards grudavam na borda em
+  telas largas) — usar o 1520/px-96. Medir a margem `viewport - card.right` nos dois.
+- **Altura por padding (não `min-height`):** seções como Países têm altura = a imagem de
+  fundo (ex.: 894px) via `pt-[..] pb-[..]` (pb gigante). Um **elemento que cruza a divisa
+  posicionado em `top-[N%]`** depende dessa altura → replicar o **padding exato** do
+  original p/ ele cair no mesmo ponto (medir `secHeight` e `top` do elemento).
+- **Ícones que encolhem com o texto (`flex-shrink`, NÃO `shrink-0`):** os checks verdes
+  dos benefícios de ingressos **não são `shrink-0`** no original — encolhem (26→~23px,
+  mantendo o círculo via preserveAspectRatio) quando o texto é longo, e o texto fica num
+  **`<div flex>` com `flex-basis: fit-content`**. Replicar essa estrutura p/ os ícones
+  baterem **item a item** (medir largura de CADA ícone, não só de um).
+- **Seletor: `id` em lugar inesperado + duplicados.** No original o `id="ingressos"` está
+  no **grid dos cards**, não na `<section>` (usar `[data-section="tickets"]`). E há vários
+  `a[href="#ingressos"]` (link do menu + CTAs de cada seção) → filtrar por seção/contexto.
 
 > **Pendências de mobile anotadas** (fazer quando partirmos pro mobile): **menu
 > hamburger** do header (dialog/drawer Radix — hoje não existe) e **revisar a altura
