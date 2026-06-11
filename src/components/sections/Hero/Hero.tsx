@@ -64,7 +64,8 @@ export function Hero() {
 
   return (
     <section className="relative isolate overflow-hidden bg-black bg-[url('/images/out25_newhero_mob.avif')] bg-cover bg-top bg-no-repeat md:bg-[url('/images/out25-new-bghero.avif')]">
-      {/* Foto dos palestrantes — sobreposta à direita (somente desktop) */}
+      {/* Foto dos palestrantes — sobreposta à direita (somente desktop).
+          A máscara esfumaça a borda esquerda para fundir com o fundo escuro. */}
       <Image
         src="/images/out25-hero-ef.webp"
         alt=""
@@ -72,13 +73,13 @@ export function Hero() {
         width={1100}
         height={1100}
         priority
-        className="pointer-events-none absolute right-0 top-0 z-0 hidden h-full w-auto select-none object-cover object-right md:block"
+        className="pointer-events-none absolute right-0 top-0 z-0 hidden h-full w-auto select-none object-cover object-right [mask-image:linear-gradient(to_right,transparent_0%,#000_30%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,#000_30%)] md:block"
       />
 
       {/* Leve escurecimento à esquerda para legibilidade do texto */}
-      <div className="absolute inset-0 z-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
+      <div className="absolute inset-0 z-0 bg-gradient-to-r from-black/60 via-black/15 to-transparent" />
 
-      <Container className="relative z-10 flex min-h-[680px] flex-col items-start justify-end gap-8 pb-[40px] pt-[200px] md:min-h-[820px] md:pb-[70px] md:pt-[247px]">
+      <Container className="relative z-10 flex min-h-[720px] flex-col items-start justify-center gap-8 pb-[40px] pt-[120px] md:min-h-[780px] md:pb-[56px] md:pt-[140px]">
         <div className="flex max-w-[541px] flex-col gap-6">
           <h1 className="font-tomato text-[28px] font-bold leading-[1.15] text-white md:text-[30px]">
             {hero.title}
