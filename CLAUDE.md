@@ -338,15 +338,42 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 - **Branch:** `main`
 - **Referência visual:** ✅ disponível (`docs/lp1-doc.md` + 16 screenshots). Não
   dependemos mais do acesso ao Figma para construir a LP.
-- **Já pronto:** projeto Next scaffoldado; design system (fontes + tokens); 88
+- **Fundação pronta:** Next scaffoldado; design system (fontes + tokens); 88
   assets em `public/images/`; primitivos `ui/` (Button, Badge, SectionLabel,
-  GradientText, Container, Section, Card) + helper `cn()`; estrutura de pastas
-  (`components/{ui,sections,forms}`, `lib/`, `config/`); **roteamento multi-LP**:
-  LP1 em `src/app/lp1/` e `/` → `/lp1` via `src/proxy.ts`. A `lp1/page.tsx` é um
-  placeholder que exercita os primitivos. Build passando, redirect verificado.
-- **Próximo passo sugerido:** iniciar a **Fase 1 — seções** dentro de `lp1/`,
-  começando por Navbar + Hero (screenshots 1–2), **um commit por seção**,
-  reaproveitando os primitivos e movendo dados estáticos para `src/config`.
+  GradientText, Container, Section, Card, **Divider**) + helper `cn()`;
+  **roteamento multi-LP**: LP1 em `src/app/lp1/`, `/` → `/lp1` via `src/proxy.ts`.
+- **Seções já implementadas em `lp1/page.tsx`** (commitadas, 1 por seção):
+  1. **Navbar** (`sections/Navbar`) + **Hero** (`sections/Hero`) — screenshots 1.
+  2. **"O que te trouxe até aqui..."** (`sections/WhatTroubleYou`) — vídeo é
+     **placeholder** (não havia embed/link na doc; trocar por player real depois).
+  3. **Palestrantes 2025** (`sections/Speakers2025` + `config/speakers.ts`).
+  4. **Público-alvo** (`sections/Features` + `config/features.ts`) e
+  5. **Depoimentos** (`sections/Testimonials` + `config/testimonials.ts`) —
+     **compartilham o bg `out25-bg-public_small.avif`** (na `page.tsx`, via
+     `next/image fill`). Depoimentos tem **modal de vídeo do YouTube** (client
+     component) com os 4 IDs reais.
+- **Próximo passo:** **Seção "12 Países"** (screenshot 6) — bg da Terra,
+  vetor de tickets e as 12 bandeiras (⚠️ renomear arquivos em `countrys/` que têm
+  espaço no nome). Depois: Ingressos → Local → ... → Footer.
+
+### Convenções firmadas (REUSAR nas próximas seções)
+- **Botão (`ui/Button`):** hover de TODO CTA = **fundo branco + texto preto**; a
+  **seta ↗ aparece no hover** com espaço já reservado (o botão NÃO muda de largura,
+  o texto desliza pra esquerda). Exceção: o **botão do header** usa `arrow={false}`
+  (muda só as cores, sem seta). Não recriar isso por seção — já está no componente.
+- **Largura:** seções padrão usam `Container` (max-w 1380 / px-96). MAS seções de
+  **cards largos** (Features, Depoimentos) usam wrapper próprio
+  `mx-auto w-full max-w-[1450px] px-6 md:px-12` — cards mais largos, perto da borda.
+- **Títulos:** destaque em gradiente laranja→vermelho via `text-gradient-cta`
+  (1 frase numa linha); quando o original mostra **palavra laranja + palavra
+  vermelha separadas**, usar cores sólidas `text-primary` / `text-primary-end` e
+  forçar a quebra com `<br className="hidden md:block" />`.
+- **Imagens com efeito embutido:** antes de recriar glow/orbe/ring em CSS,
+  **conferir se o efeito já vem na imagem** (ex.: os orbes dos cards de Features já
+  vêm na própria `out25-icon-public01..04.avif` 128×128 — renderizar o `<Image>`
+  direto, sem wrapper). O Felipe pode mandar o HTML do original em caso de dúvida.
+- **Divisória entre seções:** `ui/Divider` (full-bleed, edge-to-edge).
+- **Dados estáticos** sempre em `src/config/*` (nada hardcoded no JSX das seções).
 
 ---
 
