@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Design tokens da LP Outlier Experience 2025.
+  Fonte completa do design system: docs/lp1-doc.md
+  Tailwind v4 — tokens declarados em @theme geram utilitários (bg-*, text-*, font-*).
+*/
+@theme {
+  /* === Fontes === */
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-tomato: var(--font-tomato-grotesk), ui-sans-serif, system-ui, sans-serif;
+
+  /* === Cores primárias / acento === */
+  --color-primary: #ff7c12; /* laranja (início do gradiente) */
+  --color-primary-end: #ff052b; /* vermelho (fim do gradiente / CTAs) */
+  --color-accent: #ff7d12; /* bordas de botão nav */
+
+  /* === Backgrounds === */
+  --color-background: #000000; /* fundo global */
+  --color-card: #0d0d0d; /* cards de depoimento */
+  --color-surface: #131212; /* inputs / superfícies */
+  --color-faq: #ffffff; /* única seção branca */
+  --color-footer-end: #201206; /* fim do gradiente footer/CTA */
+
+  /* === Texto === */
+  --color-foreground: #ffffff; /* texto principal → text-foreground */
+  --color-secondary: #f7f7f7; /* subtítulos, labels → text-secondary */
+  --color-muted: #b5b5b5; /* textos de suporte → text-muted */
+  --color-dark: #131212; /* texto sobre fundo branco (FAQ) → text-dark */
+
+  /* === Bordas === */
+  --color-border: #424242;
+
+  /* === Suporte === */
+  --color-whatsapp: #00bb2d;
+  --color-blue-start: #05b2ff; /* gradiente card Start (início) */
+  --color-blue-deep: #1f1bfa; /* gradiente card Start (fim) */
+
+  /* === Container === */
+  --spacing-container: 1380px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* === Gradientes reutilizáveis (utilitários custom) === */
+
+/* CTA principal e fundos de destaque */
+@utility bg-gradient-cta {
+  background-image: linear-gradient(90deg, #ff7c12, #ff052b);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Card START (ingressos) */
+@utility bg-gradient-start {
+  background-image: linear-gradient(90deg, #05b2ff, #1f1bfa);
+}
+
+/* Card BACKSTAGE (ingressos) */
+@utility bg-gradient-backstage {
+  background-image: linear-gradient(to bottom right, #161616, #373737);
+}
+
+/* Seção WhatsApp / footer CTA */
+@utility bg-gradient-footer {
+  background-image: linear-gradient(to bottom, #000000, #201206);
+}
+
+/* Texto com gradiente laranja→vermelho (ex.: "Outlier XP 2025") */
+@utility text-gradient-cta {
+  background-image: linear-gradient(90deg, #ff7c12, #ff052b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* === Container centralizado da LP (max 1380px, padding lateral responsivo) === */
+.container-lp {
+  width: 100%;
+  max-width: var(--spacing-container);
+  margin-inline: auto;
+  padding-inline: 1.5rem; /* 24px no mobile */
+}
+
+@media (min-width: 768px) {
+  .container-lp {
+    padding-inline: 6rem; /* 96px no desktop */
   }
 }
 
+/* === Base === */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
 }
