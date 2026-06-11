@@ -4,6 +4,7 @@ import { About2024 } from "@/components/sections/About2024";
 import { Brands } from "@/components/sections/Brands";
 import { Countries } from "@/components/sections/Countries";
 import { Features } from "@/components/sections/Features";
+import { Gallery } from "@/components/sections/Gallery";
 import { Hero } from "@/components/sections/Hero";
 import { Location } from "@/components/sections/Location";
 import { Navbar } from "@/components/sections/Navbar";
@@ -49,6 +50,8 @@ export default function Lp1Page() {
       <Brands />
 
       <About2024 />
+
+      <Gallery />
     </>
   );
 }
