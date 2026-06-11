@@ -10,6 +10,7 @@ import { Hero } from "@/components/sections/Hero";
 import { Location } from "@/components/sections/Location";
 import { Navbar } from "@/components/sections/Navbar";
 import { Pricing } from "@/components/sections/Pricing";
+import { Speakers2024 } from "@/components/sections/Speakers2024";
 import { Speakers2025 } from "@/components/sections/Speakers2025";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { WhatTroubleYou } from "@/components/sections/WhatTroubleYou";
@@ -55,6 +56,8 @@ export default function Lp1Page() {
       <Gallery />
 
       <Contacts />
+
+      <Speakers2024 />
     </>
   );
 }
