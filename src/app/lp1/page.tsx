@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { Countries } from "@/components/sections/Countries";
 import { Features } from "@/components/sections/Features";
 import { Hero } from "@/components/sections/Hero";
 import { Navbar } from "@/components/sections/Navbar";
@@ -32,6 +33,12 @@ export default function Lp1Page() {
           <Testimonials />
         </div>
       </div>
+
+      <Countries />
+
+      {/* Placeholder da seção de Ingressos — fundo preto; o vetor "2" da seção
+          dos países transborda por cima dela. Será construída a seguir. */}
+      <section className="min-h-[640px] bg-black" />
     </>
   );
 }
