@@ -406,3 +406,87 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
   screenshots. Não sobre-investir aqui em detrimento da integração (75%).
 - **Assets:** alguns formatos são `.avif`/`.webp`; garantir suporte e fallback.
 - **Prazo 72h:** monitorar; se necessário, comunicar antes do vencimento.
+
+---
+
+## 13. Modus operandi de revisão pixel-perfect (engenharia reversa do HTML real)
+
+> Método firmado na revisão de Navbar/Hero. **A partir daqui, toda revisão de
+> fidelidade de uma seção SEGUE este processo.** A regra de ouro é: **medir, não
+> chutar.** Nada de conclusão "no olho" — comparar números computados do nosso
+> render contra os do original.
+
+### 13.1. Fontes de verdade para a revisão (ordem)
+1. **HTML renderizado do site ORIGINAL** — é a fonte mais confiável (mais até que a
+   `docs/lp1-doc.md` e os screenshots). O Felipe cola o HTML de cada seção, OU
+   buscamos direto no site de referência **`https://lp3.outlierxp.com.br`**.
+2. **HTML renderizado do NOSSO** (`http://localhost:3000/lp1`) — o que precisa bater.
+3. `docs/lp1-doc.md` + screenshots — apoio secundário (medidas menos confiáveis).
+
+### 13.2. Ferramenta: Playwright headless (skill `webapp-testing`)
+- Medir **estilos computados e geometria** dos dois lados e comparar número a número:
+  `getComputedStyle()` (fontFamily, fontWeight, fontSize, letterSpacing, border,
+  boxShadow, transitionDuration, etc.) e `getBoundingClientRect()` (width, height,
+  top/left/right) dos elementos equivalentes.
+- O dev server normalmente já está rodando em **`:3000`**; o site original abre numa
+  segunda `page`/`context` (viewport **1440×900** para o desktop).
+- **Cuidados que já nos pegaram:**
+  - Ao selecionar elemento por `querySelector`, cuidado com **duplicatas** (ex.: há
+    dois `a[href="#ingressos"]` no header — o link do menu e o botão CTA). Filtrar
+    (`!el.closest('nav')`) pra pegar o certo.
+  - Classes com valor arbitrário aparecem **escapadas** no CSS (`border-\[\#FF7D12\]`,
+    `shadow-\[0px_4px...\]`) — busca por substring "crua" dá **falso-negativo**.
+  - **Largura cross-site não compara direto** se os arquivos de fonte diferem
+    (métricas diferentes). Comparar **mesma fonte** ou medir o efeito final.
+
+### 13.3. Passo a passo por seção
+1. Obter o HTML original da seção (Felipe cola ou buscar em `lp3.outlierxp.com.br`).
+2. Ler o nosso componente e comparar **classe por classe** com o original.
+3. Medir os dois com Playwright (computed + geometria) e **listar as divergências
+   priorizadas** (o que afeta layout/fonte primeiro; detalhes depois).
+4. Corrigir replicando **fielmente** o original (inclusive quirks dele).
+5. **Re-medir** pra confirmar o match (ex.: "nav 558px = original 558px ✅").
+6. Conferência visual final (screenshot lado a lado) e seguir.
+7. Commit próprio por seção, **pedindo permissão antes** (ver §4.2).
+
+### 13.4. Catálogo de lições aprendidas (checar SEMPRE)
+- **Fonte (Tomato Grotesk):** usar os **arquivos EXATOS do original** (estão em
+  `src/fonts/tomato-grotesk/`, baixados de `lp3.outlierxp.com.br/fonts/tomato/`). O
+  original só publica **300/400/700/900** — **não há 500 nem 800**. Logo
+  `font-medium` (500) renderiza **400** e `font-extrabold` (800) renderiza **900**:
+  isso é proposital, replica o render real. Conferir `@font-face` do original vs
+  nosso quando "parecer outra fonte".
+- **Botões — largura:** o original costuma usar **largura FIXA** (`w-full max-w-[Npx]`,
+  muitas vezes **sem padding**), não largura por conteúdo. Largura por conteúdo
+  "mexe" conforme a fonte e **desloca os vizinhos** (em `justify-between`). Ex.: CTA
+  do header = **242px fixo**; CTA do hero = `max-w-[300px] md:max-w-[360px] md:w-full`.
+- **Espaçamento que "stacka":** o original às vezes tem **`gap-[Npx]` + `space-x-1`
+  juntos** → o espaçamento efetivo é a **soma** (ex.: menu = `34px` + `4px` = **38px**).
+- **Container do header:** o original **não usa `items-center`** (fica `stretch`):
+  os itens esticam até a altura do logo e cada um centraliza o próprio conteúdo —
+  é assim que o CTA sem padding pega a altura certa.
+- **Background:** conferir o **modo de dimensionar** — o original usa
+  `bg-[length:1920px_auto] bg-top` (largura fixa, ancorado no topo), **não `bg-cover`**.
+  E a **imagem de fundo pode já conter elementos** (ex.: no hero os palestrantes e o
+  glow vêm embutidos em `out25-new-bghero.avif` 1920×810) — nesse caso **não** empilhar
+  imagem sobreposta + overlay; é uma peça só.
+- **Ícones SVG:** replicar **fielmente**, incluindo os gradientes — o original usa
+  vários `<linearGradient gradientUnits="userSpaceOnUse">` (um por traço, com
+  coordenadas próprias). Um único gradiente `objectBoundingBox` por path fica
+  "quebrado"/diferente. Copiar os `defs` exatos.
+- **Altura fixa p/ cortar cascateamento de layout shift:** se um shift de 1px dentro
+  de uma seção empurra a seção de baixo, **fixar a altura** da seção (= a altura do
+  original) decoupla o conteúdo do fluxo. Ex.: hero `md:h-[761px]` (com folga abaixo
+  do conteúdo). Validar com Playwright que crescer o conteúdo **não move** a próxima.
+- **Pesos/tamanhos de texto:** classes podem mascarar o render real (ex.:
+  `text-sm md:text-lg ... text-[16px]` → no desktop vence o `md:text-lg` = 18px).
+  Medir o `fontSize` computado, não confiar na leitura da classe.
+- **Tailwind v4 + Turbopack — recompile stale:** edição em `globals.css`/tokens às
+  vezes **não recompila** (mudança em componente `.tsx` via HMR pega; a do CSS não).
+  Sintoma: regra correta no arquivo, mas **ausente no CSS servido** (computed volta o
+  default). Forçar recompile (ex.: envolver em `@layer base { ... }` / reeditar) e
+  **confirmar no CSS servido** que a regra está lá.
+
+> **Pendências de mobile anotadas** (fazer quando partirmos pro mobile): **menu
+> hamburger** do header (dialog/drawer Radix — hoje não existe) e **revisar a altura
+> fixa do hero** (`md:h-[761px]` vale só no desktop; o mobile segue altura natural).
