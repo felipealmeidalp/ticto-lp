@@ -12,6 +12,11 @@ import { features } from "@/config/features";
  * max-width) → conteúdo de ~1248px em telas de 1440. O "orbe" (esfera + glow +
  * ícone) já vem embutido na própria imagem 128×128, por isso o <Image> é
  * renderizado direto, sem wrapper. Fundo vem do wrapper compartilhado (palco).
+ *
+ * Mobile vs desktop (igual ao original): no desktop os 4 cards ficam num grid
+ * `md:flex-row` (w-1/4); no mobile viram um carrossel de scroll horizontal com
+ * snap (full-bleed `w-screen -mx-6`). São dois blocos — `md:hidden` e
+ * `hidden md:flex` — pra não tocar em nada do desktop.
  */
 export function Features() {
   return (
@@ -22,11 +27,35 @@ export function Features() {
           melhor caminho para você que...
         </h2>
 
-        <div className="flex w-full flex-col gap-6 md:flex-row">
+        {/* Mobile: carrossel horizontal com snap (full-bleed). */}
+        <div className="relative z-10 -mx-6 w-screen px-4 md:hidden">
+          <div className="flex snap-x snap-mandatory space-x-4 overflow-x-auto [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {features.map((feature, index) => (
+              <div
+                key={index}
+                className="flex h-[376px] w-[85vw] min-w-[85vw] max-w-[350px] flex-shrink-0 snap-start flex-col items-center gap-[20px] rounded-[15px] border border-[#424242] bg-white/5 px-[20px] pt-[30px]"
+              >
+                <Image
+                  src={feature.icon}
+                  alt=""
+                  aria-hidden
+                  width={128}
+                  height={128}
+                />
+                <p className="text-center font-sans text-[16px] font-normal">
+                  {feature.text}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Desktop: grid de 4 colunas (inalterado). */}
+        <div className="hidden w-full gap-6 md:flex md:flex-row">
           {features.map((feature, index) => (
             <div
               key={index}
-              className="flex w-full flex-col items-center gap-[20px] rounded-[15px] border border-[#424242] bg-white/5 p-6 md:w-1/4"
+              className="flex w-1/4 flex-col items-center gap-[20px] rounded-[15px] border border-[#424242] bg-white/5 p-6"
             >
               <Image
                 src={feature.icon}
@@ -35,7 +64,7 @@ export function Features() {
                 width={128}
                 height={128}
               />
-              <p className="text-center font-sans text-[16px] font-normal md:text-[18px]">
+              <p className="text-center font-sans text-[18px] font-normal">
                 {feature.text}
               </p>
             </div>
