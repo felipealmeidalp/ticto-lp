@@ -21,7 +21,12 @@ export function Brands() {
           <span className="text-gradient-cta">Outlier Experience 2025</span>
         </h2>
 
-        <div className="w-full space-y-[42px]">
+        {/* `flex gap` em vez de `space-y`: no Tailwind v4 o `space-y` aplica
+            margin-bottom em `:not(:last-child)`, e como o último filho é o bloco
+            de Cobertura oculto (`hidden`), o último `<hr>` ganharia 42px extras
+            (a seção ficava 42px mais alta que o original). Com flex gap o filho
+            `display:none` não vira item e não gera espaço. */}
+        <div className="flex w-full flex-col gap-[42px]">
           {/* Realização */}
           <div className="flex items-center justify-center gap-[21px]">
             <strong className="text-[#d9d9d9]">Realização:</strong>
