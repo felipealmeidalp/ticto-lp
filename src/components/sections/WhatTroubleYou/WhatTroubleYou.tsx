@@ -36,8 +36,9 @@ export function WhatTroubleYou() {
             <span className="text-gradient-cta">nos próximos anos</span>
           </h2>
           <p className="max-w-[460px] font-sans text-base leading-relaxed text-muted md:text-lg">
-            A nova era começou silenciosamente — e só quem estiver no OutlierXP
-            vai saber como lucrar com ela.
+            A nova era começou silenciosamente — e só quem estiver no{" "}
+            <br className="hidden md:block" />
+            OutlierXP vai saber como lucrar com ela.
           </p>
         </div>
 
