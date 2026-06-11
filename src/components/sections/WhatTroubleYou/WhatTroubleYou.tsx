@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { Container } from "@/components/ui";
+import { Container, CTAButton } from "@/components/ui";
 
 /**
  * Seção "O que te trouxe até aqui...": título centralizado com destaque em
@@ -62,6 +62,12 @@ export function WhatTroubleYou() {
         <div className="absolute left-0 top-0 z-20 h-[23px] w-full bg-black md:h-[100px]" />
         <div className="absolute bottom-0 left-0 z-20 h-[23px] w-full bg-black md:h-[100px]" />
       </div>
+
+      {/* CTA exclusivo do mobile (no desktop o vídeo já basta): aparece logo
+          abaixo do player, igual ao original (`block md:hidden`). O `w-fit`
+          sobrescreve o `w-full` da base do CTAButton — o <a> encolhe pro tamanho
+          do botão e a section (`items-center`) centraliza, como no original. */}
+      <CTAButton className="flex w-auto md:hidden">Garantir meu ingresso</CTAButton>
     </section>
   );
 }
