@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { About2024 } from "@/components/sections/About2024";
 import { Brands } from "@/components/sections/Brands";
 import { Countries } from "@/components/sections/Countries";
 import { Features } from "@/components/sections/Features";
@@ -46,6 +47,8 @@ export default function Lp1Page() {
       <Location />
 
       <Brands />
+
+      <About2024 />
     </>
   );
 }
