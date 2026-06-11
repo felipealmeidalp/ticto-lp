@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { Button } from "@/components/ui";
+import { CTAButton } from "@/components/ui";
 import { event } from "@/config/event";
 import { features } from "@/config/features";
 
@@ -8,24 +8,25 @@ import { features } from "@/config/features";
  * Seção "O Outlier Experience é o melhor caminho para você que...":
  * título com destaque em gradiente, 4 cards de público-alvo e CTA.
  *
- * Obs.: o "orbe" (esfera de vidro + glow laranja + ícone) já vem embutido na
- * própria imagem 128×128 — por isso o <Image> é renderizado direto, sem wrapper.
+ * Container fiel ao original: largura cheia com `px-96` no desktop (sem
+ * max-width) → conteúdo de ~1248px em telas de 1440. O "orbe" (esfera + glow +
+ * ícone) já vem embutido na própria imagem 128×128, por isso o <Image> é
+ * renderizado direto, sem wrapper. Fundo vem do wrapper compartilhado (palco).
  */
 export function Features() {
   return (
-    <section className="py-12 md:py-[92px]">
-      <div className="mx-auto w-full max-w-[1450px] px-6 md:px-12">
-        <h2 className="mx-auto max-w-[760px] text-center font-tomato text-[26px] font-bold leading-[1.2] text-white md:text-[36px] md:leading-[46px]">
+    <section className="py-[42px] text-white md:py-[92px]">
+      <div className="mx-auto flex w-full max-w-[1520px] flex-col items-center gap-[42px] px-6 md:gap-[64px] md:px-24">
+        <h2 className="text-center font-tomato text-[24px] font-bold leading-[115%] md:max-w-[588px] md:text-[36px] md:leading-[46px]">
           O <span className="text-gradient-cta">Outlier Experience</span> é o
-          melhor
-          <br className="hidden md:block" /> caminho para você que...
+          melhor caminho para você que...
         </h2>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 md:mt-14 md:grid-cols-4">
+        <div className="flex w-full flex-col gap-6 md:flex-row">
           {features.map((feature, index) => (
             <div
               key={index}
-              className="flex flex-col items-center gap-5 rounded-[15px] border border-[#424242] bg-white/5 p-6 text-center"
+              className="flex w-full flex-col items-center gap-[20px] rounded-[15px] border border-[#424242] bg-white/5 p-6 md:w-1/4"
             >
               <Image
                 src={feature.icon}
@@ -34,18 +35,14 @@ export function Features() {
                 width={128}
                 height={128}
               />
-              <p className="font-sans text-[18px] font-normal text-white">
+              <p className="text-center font-sans text-[16px] font-normal md:text-[18px]">
                 {feature.text}
               </p>
             </div>
           ))}
         </div>
 
-        <div className="mt-10 flex justify-center md:mt-14">
-          <Button href={event.ticketsHref} variant="cta">
-            {event.hero.cta}
-          </Button>
-        </div>
+        <CTAButton href={event.ticketsHref}>{event.hero.cta}</CTAButton>
       </div>
     </section>
   );
