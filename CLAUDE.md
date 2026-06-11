@@ -159,9 +159,13 @@ Tudo que descreve o desafio e o layout está dentro de `docs/`:
 
 > Decisões tomadas para acelerar a execução. Registrar qualquer mudança aqui e no README.
 
-- **Framework:** Next.js (App Router) + React + TypeScript.
-- **Estilização:** Tailwind CSS (bate com o design system documentado em `docs/lp1-doc.md`).
-- **Accordion (FAQ):** Radix UI (Accordion) — detectado na LP original.
+- **Framework:** Next.js **16.2.9** (App Router) + React **19** + TypeScript. `src/` dir, alias `@/*`, Turbopack.
+- **Estilização:** Tailwind CSS **v4** — ⚠️ configuração **via CSS** (`@theme` no
+  `src/app/globals.css`), **não** existe `tailwind.config.js`. Os design tokens
+  (cores, fontes, gradientes) são definidos dentro de `@theme { ... }` em CSS.
+- **Aviso do scaffold (`AGENTS.md`):** esta versão do Next.js tem breaking changes
+  vs. versões antigas — em dúvida de API, consultar `node_modules/next/dist/docs/`.
+- **Accordion (FAQ):** Radix UI (Accordion) — instalar quando chegar na seção FAQ.
 - **Deploy:** Vercel (Hobby, gratuito) — integração nativa com Next.js.
 - **Fontes:** `next/font` —
   - **Tomato Grotesk** → títulos H1–H4, CTAs principais (fonte customizada local).
