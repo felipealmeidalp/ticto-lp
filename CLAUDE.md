@@ -352,18 +352,36 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
      **compartilham o bg `out25-bg-public_small.avif`** (na `page.tsx`, via
      `next/image fill`). Depoimentos tem **modal de vídeo do YouTube** (client
      component) com os 4 IDs reais.
-- **Próximo passo:** **Seção "12 Países"** (screenshot 6) — bg da Terra,
-  vetor de tickets e as 12 bandeiras (⚠️ renomear arquivos em `countrys/` que têm
-  espaço no nome). Depois: Ingressos → Local → ... → Footer.
+  6. **12 Países** (`sections/Countries` + `config/countries.ts`) — bg da Terra,
+     12 bandeiras circulares (flags renomeadas p/ `br.svg` etc.) + **vetor "2"**
+     translúcido que **cruza a divisa** p/ a próxima seção + degradê base→preto.
+  7. **Ingressos** (`sections/Pricing` + `config/pricing.ts`) — 3 cards
+     (Backstage/VIP/Start). **Só Backstage tem preço**; alturas saem naturais do
+     conteúdo. Fundo transparente + `z-10` p/ o vetor "2" transparecer.
+  8. **Local** (`sections/Location` + `config/hotels.ts`) — card de vidro (Teatro
+     Bradesco) + grid 2×2 de hotéis, bg do teatro + glow vermelho.
+- **Próximo passo:** **Seção Marcas/Patrocinadores** (Realização Ticto + Apoio +
+  logos de mídia, em `public/images/brands/`). Depois: About 2024 → Galeria →
+  Contatos → Palestrantes 2024 → FAQ → WhatsApp CTA → Footer.
 
 ### Convenções firmadas (REUSAR nas próximas seções)
-- **Botão (`ui/Button`):** hover de TODO CTA = **fundo branco + texto preto**; a
-  **seta ↗ aparece no hover** com espaço já reservado (o botão NÃO muda de largura,
-  o texto desliza pra esquerda). Exceção: o **botão do header** usa `arrow={false}`
-  (muda só as cores, sem seta). Não recriar isso por seção — já está no componente.
+- **Botão (`ui/Button`):** hover de TODO CTA = **fundo branco + texto preto**. A
+  prop `arrow` controla a seta ↗: `true` (padrão) = aparece no hover com espaço já
+  reservado (largura não muda, texto desliza); **`"always"`** = seta sempre visível
+  ao lado do texto (CTAs de ingressos/local); `false` = sem seta (botão do header).
+  Size **`card`** = full-width, fonte/padding menores (botões dentro de cards).
+  Não recriar isso por seção — já está no componente.
 - **Largura:** seções padrão usam `Container` (max-w 1380 / px-96). MAS seções de
-  **cards largos** (Features, Depoimentos) usam wrapper próprio
+  **cards largos** (Features, Depoimentos, Ingressos, Local) usam wrapper próprio
   `mx-auto w-full max-w-[1450px] px-6 md:px-12` — cards mais largos, perto da borda.
+- **Elemento que cruza a divisa de 2 seções** (ex.: vetor "2" Países→Ingressos):
+  mora na 1ª seção (sem `overflow-hidden`), transborda; a 2ª seção fica com **fundo
+  transparente + `z-10`** p/ o elemento transparecer por baixo, conteúdo por cima.
+- **Alinhar a base de 2 colunas** lado a lado (ex.: card do mapa × grid de hotéis):
+  usar **`md:items-end`** no flex (encosta a base das duas), NÃO `items-stretch`
+  (que estica e cria respiro interno nos cards). Proporção de largura via
+  `md:flex-1` vs `md:flex-[N]` + **`md:min-w-0`** nas duas (senão o grid trava na
+  largura do conteúdo e ignora a proporção).
 - **Títulos:** destaque em gradiente laranja→vermelho via `text-gradient-cta`
   (1 frase numa linha); quando o original mostra **palavra laranja + palavra
   vermelha separadas**, usar cores sólidas `text-primary` / `text-primary-end` e
