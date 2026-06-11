@@ -165,13 +165,19 @@ Tudo que descreve o desafio e o layout está dentro de `docs/`:
   (cores, fontes, gradientes) são definidos dentro de `@theme { ... }` em CSS.
 - **Aviso do scaffold (`AGENTS.md`):** esta versão do Next.js tem breaking changes
   vs. versões antigas — em dúvida de API, consultar `node_modules/next/dist/docs/`.
+- **Variantes/estilo de componente:** `class-variance-authority` (cva) + `clsx` +
+  `tailwind-merge`, via helper `cn()` em `src/lib/utils.ts`. Padrão usado em todos
+  os componentes que aceitam `className`.
 - **Accordion (FAQ):** Radix UI (Accordion) — instalar quando chegar na seção FAQ.
 - **Deploy:** Vercel (Hobby, gratuito) — integração nativa com Next.js.
-- **Fontes:** `next/font` —
-  - **Tomato Grotesk** → títulos H1–H4, CTAs principais (fonte customizada local).
-  - **Space Grotesk** → corpo, parágrafos, navegação, labels (Google Fonts).
-- **Imagens/assets:** exportar/baixar os assets (caminhos mapeados no doc) para
-  `public/images/`, otimizar com `next/image`.
+- **Fontes:** `next/font` (configurado em `src/app/fonts.ts`) —
+  - **Tomato Grotesk** → títulos/CTAs. Local, convertida de `.otf` p/ `.woff2`
+    (pesos 400/500/700/800) em `src/fonts/tomato-grotesk/`. Variável `--font-tomato-grotesk`.
+  - **Space Grotesk** → corpo, navegação, labels (Google). Variável `--font-space-grotesk`.
+- **Imagens/assets:** ✅ baixados em `public/images/` (88 arquivos, espelhando os
+  caminhos do doc). Servir com `next/image`. ⚠️ As bandeiras em `countrys/` têm
+  **espaço no nome** (`BR - Brazil.svg`) — renomear p/ algo limpo (`br.svg`) ao
+  construir a seção de países.
 
 ### Estratégia de captura e repasse de UTMs (em `lib/tracking.ts`)
 1. Ler `window.location.search` no client (`useSearchParams` ou leitura direta em `useEffect`).
@@ -270,13 +276,14 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 
 ### Fase 0 — Setup e fundação
 - [ ] Criar contas: YayForms, Datacrazy, Vercel.
-- [ ] Inicializar Next.js + TypeScript + Tailwind. → commit próprio
+- [x] Inicializar Next.js + TypeScript + Tailwind.
 - [ ] Configurar repositório GitHub público.
-- [ ] Configurar fontes (Tomato Grotesk + Space Grotesk) e tokens no Tailwind. → commit próprio
-- [ ] Montar primitivos `ui/` (Button, Badge, SectionLabel, GradientText, Card). → commits separados
+- [x] Configurar fontes (Tomato Grotesk + Space Grotesk) e tokens no `@theme`.
+- [x] Montar primitivos `ui/` (Button, Badge, SectionLabel, GradientText, Container, Section, Card) + helper `cn()`.
+- [x] Estrutura de pastas pronta: `components/{ui,sections,forms}`, `lib/`, `config/`.
 
 ### Fase 1 — Layout (componentizar seção a seção)
-- [ ] Baixar/exportar assets para `public/images/` conforme mapeamento do doc.
+- [x] Baixar assets para `public/images/` conforme mapeamento do doc (88 arquivos).
 - [ ] Implementar cada seção como componente isolado, **um commit por seção**,
       conferindo com o screenshot correspondente (1–16) e o `docs/lp1-doc.md`.
 - [ ] Garantir responsividade (mobile-first → `md:`/`lg:`).
@@ -301,8 +308,14 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 - **Branch:** `main`
 - **Referência visual:** ✅ disponível (`docs/lp1-doc.md` + 16 screenshots). Não
   dependemos mais do acesso ao Figma para construir a LP.
-- **Próximo passo sugerido:** iniciar **Fase 0** (setup do projeto Next.js +
-  Tailwind + tokens/fontes), já com a disciplina de commits da seção 4.2.
+- **Já pronto:** projeto Next scaffoldado; design system (fontes + tokens); 88
+  assets em `public/images/`; primitivos `ui/` (Button, Badge, SectionLabel,
+  GradientText, Container, Section, Card) + helper `cn()`; estrutura de pastas
+  (`components/{ui,sections,forms}`, `lib/`, `config/`). `page.tsx` é um placeholder
+  que exercita os primitivos. Build passando.
+- **Próximo passo sugerido:** iniciar a **Fase 1 — seções**, começando por
+  Navbar + Hero (screenshots 1–2), **um commit por seção**, reaproveitando os
+  primitivos e movendo dados estáticos para `src/config`.
 
 ---
 
