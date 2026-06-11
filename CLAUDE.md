@@ -157,6 +157,11 @@ Tudo que descreve o desafio e o layout está dentro de `docs/`:
   destino do redirect no `proxy.ts`).
 
 ### 4.2. Disciplina de commits (IMPORTANTE)
+- **SEMPRE pedir permissão ao Felipe antes de commitar.** Nunca commitar por conta
+  própria. Implementar → mostrar pro Felipe revisar → ele pede ajustes se precisar →
+  só depois da aprovação dele, commitar (juntando implementação + ajustes num commit
+  só). Motivo: evita commit de "ajuste" desnecessário quando o Felipe ia revisar e
+  pedir correção de qualquer forma.
 - **Commits separados por implementação.** Cada coisa implementada (setup, design
   system, cada seção, integração, tracking, etc.) entra em seu **próprio commit**,
   pequeno e coeso. Nada de "commitão" juntando tudo.
