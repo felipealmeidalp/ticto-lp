@@ -2,36 +2,56 @@ import Image from "next/image";
 
 import { countries } from "@/config/countries";
 
+/** Degradê da base: transparente até 48%, dissolvendo em preto no fim. */
+const BOTTOM_FADE =
+  "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 48%, rgba(0,0,0,1) 100%)";
+
 /**
- * Seção "Pessoas de mais de 12 países...": fundo com a Terra vista do espaço,
- * título centralizado em 3 linhas e a fileira de 12 bandeiras circulares.
+ * Seção "Pessoas de mais de 12 países...": fundo com a Terra vista do espaço
+ * (background CSS de 1920px ancorado no topo, igual ao original), título e a
+ * fileira de 12 bandeiras (44px).
  *
- * O fundo (out25-bg-countries_small.webp, 1920×894) é ancorado no topo; a curva
- * da Terra ocupa a parte de baixo da seção.
- *
- * Sem `overflow-hidden` de propósito: o vetor decorativo "2" (translúcido) é
- * posicionado em `top-[43%]` e transborda a base da seção, cruzando para a
- * próxima seção (Ingressos) — exatamente como no original.
+ * Altura controlada por padding (`pt-128 pb-552` no desktop) — o `pb` enorme dá
+ * espaço para a curva da Terra e para o vetor decorativo "2" transbordar a base.
+ * Sem `overflow-hidden`: o vetor em `top-[43%]` cruza para a próxima seção
+ * (Ingressos), que tem fundo transparente + z-10 para deixá-lo transparecer.
  */
 export function Countries() {
   return (
-    <section className="relative bg-black">
-      {/* Fundo: Terra vista do espaço */}
-      <Image
-        src="/images/out25-bg-countries_small.webp"
-        alt=""
-        aria-hidden
-        fill
-        sizes="100vw"
-        className="z-0 object-cover object-top"
-        priority={false}
+    <section
+      id="countries"
+      className="relative z-[1] bg-[url('/images/out25-bg-countries_small.webp')] bg-top bg-no-repeat bg-[length:480px_auto] pb-[155px] pt-[42px] md:bg-[length:1920px_auto] md:pb-[552px] md:pt-[128px] min-[1920px]:bg-cover"
+    >
+      <div className="relative z-10 mx-auto flex w-full max-w-[1520px] flex-col items-center justify-center gap-[114px] px-6 md:gap-[32px] md:px-24">
+        <h2 className="w-full max-w-[22ch] text-center font-tomato text-[24px] font-bold leading-[115%] text-secondary md:text-[36px] md:leading-[46px]">
+          Pessoas de mais de
+          <br />
+          12 países vieram na primeira edição do Outlier XP
+        </h2>
+
+        <div className="flex flex-wrap items-center justify-center gap-4 px-6 md:gap-6 md:px-0">
+          {countries.map((country) => (
+            <Image
+              key={country.name}
+              src={country.flag}
+              alt={country.name}
+              title={country.name}
+              width={44}
+              height={44}
+              className="h-auto w-[44px]"
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Degradê na base: funde a Terra em preto p/ a próxima seção. */}
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[373px]"
+        style={{ backgroundImage: BOTTOM_FADE }}
       />
 
-      {/* Degradê na base: dissolve a Terra em preto p/ fundir com a próxima seção. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-2/5 bg-gradient-to-b from-transparent to-black" />
-
-      {/* Vetor decorativo "2" translúcido — metade fica fora da tela à esquerda
-          (-translate-x-1/2) e ele transborda p/ a próxima seção. */}
+      {/* Vetor "2" translúcido — metade fica fora à esquerda (-translate-x-1/2) e
+          transborda a base, cruzando p/ a seção de Ingressos. */}
       <Image
         src="/images/vetor-countries-tickets.webp"
         alt=""
@@ -40,32 +60,6 @@ export function Countries() {
         height={998}
         className="pointer-events-none absolute left-0 top-[43%] z-[1] h-auto w-[26%] -translate-x-1/2 md:w-[60%]"
       />
-
-      {/* Conteúdo */}
-      <div className="relative z-10 flex min-h-[520px] flex-col items-center px-6 pt-16 md:min-h-[820px] md:pt-24">
-        <h2 className="text-center font-tomato text-[26px] font-bold leading-[1.25] text-white md:text-[36px] md:leading-[46px]">
-          Pessoas de mais de
-          <br />
-          12 países vieram na primeira
-          <br />
-          edição do Outlier XP
-        </h2>
-
-        <ul className="mt-8 flex flex-wrap items-center justify-center gap-2.5 md:mt-10 md:gap-3">
-          {countries.map((country) => (
-            <li key={country.name}>
-              <Image
-                src={country.flag}
-                alt={country.name}
-                title={country.name}
-                width={60}
-                height={60}
-                className="h-10 w-10 md:h-[60px] md:w-[60px]"
-              />
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   );
 }
