@@ -84,7 +84,7 @@ function TalkButton({ className }: { className?: string }) {
       rel="noopener noreferrer"
       className={cn("block w-full max-w-[300px]", className)}
     >
-      <button className="flex w-full flex-row items-center justify-center gap-[7px] rounded-full border-2 border-[#FF7D12] bg-gradient-cta px-4 py-4 font-tomato text-sm font-bold leading-tight text-white shadow-[0px_4px_7px_0px_rgba(0,0,0,0.10)] transition-colors hover:border-black hover:bg-white hover:bg-none hover:text-black md:px-6 md:text-lg">
+      <button className="flex w-full flex-row items-center justify-center gap-[7px] rounded-full border-2 border-[#FF7D12] bg-gradient-cta px-4 py-4 font-tomato text-sm font-bold leading-tight text-white shadow-[0px_4px_7px_0px_rgba(0,0,0,0.10)] transition-colors hover:border-black hover:bg-white hover:bg-none hover:text-black md:px-6 md:text-lg md:leading-7">
         Fale com a gente
         <WhatsappIcon />
       </button>
@@ -102,7 +102,7 @@ export function FAQ() {
     <section id="faq" className="bg-white py-10 md:py-[144px]">
       <style>{FAQ_CSS}</style>
 
-      <div className="mx-auto flex w-full max-w-[1420px] flex-col gap-10 px-6 md:gap-[144px] md:px-12">
+      <div className="mx-auto flex w-full max-w-[1520px] flex-col gap-10 px-6 md:gap-[144px] md:px-24">
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           {/* Coluna esquerda */}
           <div className="flex flex-col items-start gap-2.5">
