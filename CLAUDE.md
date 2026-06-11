@@ -21,6 +21,14 @@ Tudo que descreve o desafio e o layout está dentro de `docs/`:
 > dupla (doc + screenshots) é a fonte de verdade visual.** A LP de referência é a
 > **Outlier Experience 2025** (original em `lp3.outlierxp.com.br`).
 
+> **⚠️ Hierarquia das fontes:** o **documento detalhado (`docs/lp1-doc.md`) é a fonte
+> primária da verdade** — sempre seguir os tamanhos, espaçamentos e specs descritos
+> nele. As **screenshots são referência visual secundária** (menos confiáveis para
+> medidas). Além disso, **algumas screenshots estão "esticadas"/distorcidas** porque
+> foram tiradas com uma ferramenta de print com rolagem (scroll capture). Quando for
+> o caso, **ignorar o header no topo da imagem com o nome da ferramenta** e **nunca
+> tirar medidas das screenshots** — seguir sempre o tamanho apontado na doc detalhada.
+
 ---
 
 ## 1. Visão geral

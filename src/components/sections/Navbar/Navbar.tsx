@@ -40,6 +40,7 @@ export function Navbar() {
           href={event.ticketsHref}
           variant="cta"
           size="sm"
+          arrow={false}
           className="hidden md:inline-flex"
         >
           {event.hero.cta}
