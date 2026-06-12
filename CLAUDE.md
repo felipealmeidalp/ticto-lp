@@ -318,7 +318,25 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 - [ ] Embeddar o YayForms na LP e conectar o repasse de params. → commit próprio
 - [ ] Testar fluxo ponta a ponta: URL com params → submit → lead no Datacrazy com params.
 
-### Fase 3 — Deploy e entrega
+### Fase 3 — Tracking & Analytics (GTM + Meta server-side) — NOVA TAREFA
+> Trackeamento das **duas LPs** (LP1 e LP2). Tag manager centralizando os eventos +
+> rastreamento avançado da Meta com **correspondência de dados** (nome, e-mail,
+> telefone) por **server-side** (Conversions API), não só pixel no browser.
+- [ ] Instalar o **Google Tag Manager (GTM)** nas duas LPs (container único; injetar
+      via `next/script` no `layout.tsx` global, com `dataLayer` inicializado).
+- [ ] Configurar o **Meta Pixel** (browser) pelo GTM: `PageView` + evento de conversão
+      no submit do form (`Lead`/`CompleteRegistration`).
+- [ ] **Conversions API (CAPI) server-side** da Meta com **Advanced Matching**:
+      enviar os dados do lead (nome, e-mail, telefone) **hasheados em SHA-256** no
+      servidor, casando com o evento do browser via **`event_id` (deduplicação)**.
+      Avaliar GTM Server-Side (sGTM) **ou** uma **Route Handler do Next** (`/app/api/...`)
+      como endpoint do servidor.
+- [ ] Repassar os **UTM/SCK/SRC** (lib/tracking.ts) também para os eventos (browser e
+      server), pra atribuição bater na Meta.
+- [ ] Validar com o **Test Events / Events Manager** da Meta (qualidade da
+      correspondência) e o **GTM Preview**. Documentar IDs/setup no README.
+
+### Fase 4 — Deploy e entrega
 - [ ] Deploy na Vercel.
 - [ ] Escrever README completo.
 - [ ] Gravar print/vídeo demonstrando lead + params no Datacrazy.
@@ -378,7 +396,9 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
   mexida em layout daqui pra frente é só se o Felipe pedir um ajuste pontual.
 - **➡️ Fase atual = FASE 2 (o ouro, 75% da nota): Formulário (YayForms) + Integração
   CRM (Datacrazy) + Tracking (UTM/SCK/SRC).** Ver §2.2–2.4, §5 (estratégia de UTMs) e
-  Fase 2 do §10. Depois Fase 3 (deploy Vercel + README + vídeo de evidência).
+  Fase 2 do §10. **Próxima tarefa = FASE 3 (trackeamento das LPs): GTM + rastreamento
+  avançado da Meta (Pixel + Conversions API server-side com Advanced Matching —
+  nome/e-mail/telefone hasheados).** Depois Fase 4 (deploy Vercel + README + vídeo).
 
 ### Convenções firmadas (REUSAR nas próximas seções)
 - **Botões CTA (3 tipos, NÃO confundir):**
