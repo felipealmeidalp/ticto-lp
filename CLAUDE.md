@@ -303,11 +303,13 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 - [x] Montar primitivos `ui/` (Button, Badge, SectionLabel, GradientText, Container, Section, Card) + helper `cn()`.
 - [x] Estrutura de pastas pronta: `components/{ui,sections,forms}`, `lib/`, `config/`.
 
-### Fase 1 — Layout (componentizar seção a seção)
+### Fase 1 — Layout (componentizar seção a seção) ✅ CONCLUÍDA (LP1 + LP2)
 - [x] Baixar assets para `public/images/` conforme mapeamento do doc (88 arquivos).
-- [ ] Implementar cada seção como componente isolado, **um commit por seção**,
+- [x] Implementar cada seção como componente isolado, **um commit por seção**,
       conferindo com o screenshot correspondente (1–16) e o `docs/lp1-doc.md`.
-- [ ] Garantir responsividade (mobile-first → `md:`/`lg:`).
+- [x] Garantir responsividade (mobile-first → `md:`/`lg:`).
+- [x] **LP2** construída do Figma (node 8304-51) — Header, Hero, FormCard, Footer,
+      responsiva (desktop + mobile). Assets em `public/images/lp2/`.
 
 ### Fase 2 — Formulário, integração e tracking
 - [ ] Montar formulário no YayForms (nome, e-mail, telefone + hidden UTM/SCK/SRC).
@@ -353,17 +355,27 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
      conteúdo. Fundo transparente + `z-10` p/ o vetor "2" transparecer.
   8. **Local** (`sections/Location` + `config/hotels.ts`) — card de vidro (Teatro
      Bradesco) + grid 2×2 de hotéis, bg do teatro + glow vermelho.
-- **Todas as seções da LP já estão implementadas** (Brands, About2024, Gallery,
+- **Todas as seções da LP1 já estão implementadas** (Brands, About2024, Gallery,
   Contacts, Speakers2024, FAQ, WhatsappCTA, Footer também existem em `page.tsx`).
-- **✅✅ PARTE VISUAL 100% FINALIZADA (DESKTOP + MOBILE).** A revisão pixel-perfect
-  foi concluída e aprovada pelo Felipe nas DUAS plataformas — todas as seções no
-  desktop E no mobile. Principais ajustes de mobile já feitos: **menu hambúrguer**
-  (drawer Radix), **CTA mobile** da seção do vídeo + **play-on-click** do vídeo,
-  **centralização dos CTAs** no mobile (`text-center` na base do `CTAButton`),
-  **Features e Depoimentos viram carrossel** horizontal com snap no mobile (grid
-  intacto no desktop), **bg mobile** da seção de Países, e correção de **overflow
-  horizontal** (glow da seção Local). **Não há mais trabalho visual pendente** —
-  qualquer mexida em layout daqui pra frente é só se o Felipe pedir um ajuste pontual.
+- **LP2 (`src/app/lp2/page.tsx`) — ✅ CONCLUÍDA (desktop + mobile).** Página de
+  **cadastro Ticto** (campanha *Ebulição* por Rafa Prado / sorteio de **iPhone 16
+  Pro**), construída a partir do **Figma "LPs 2025" (node 8304-51)** via Framelink
+  MCP (§14). Layout: coluna esquerda escura com a oferta + **card branco de cadastro**
+  à direita, sobre fundo escuro com **glows teal** (radial-gradients em `%`, escalam
+  com a viewport). Seções/componentes em `src/components/lp2/sections/`
+  (`Header`, `Hero`, `FormCard`, `Footer`); dados em `src/config/lp2/`
+  (`content.ts`, `footer.ts`); assets em `public/images/lp2/`. O `FormCard` é o
+  **mock visual** do Figma — a captura real entra na Fase 2 (YayForms embeddado).
+- **✅✅ PARTE VISUAL 100% FINALIZADA (LP1 + LP2, DESKTOP + MOBILE).** A revisão
+  pixel-perfect da LP1 foi concluída e aprovada pelo Felipe nas DUAS plataformas —
+  todas as seções no desktop E no mobile. Principais ajustes de mobile da LP1 já
+  feitos: **menu hambúrguer** (drawer Radix), **CTA mobile** da seção do vídeo +
+  **play-on-click** do vídeo, **centralização dos CTAs** no mobile (`text-center`
+  na base do `CTAButton`), **Features e Depoimentos viram carrossel** horizontal com
+  snap no mobile (grid intacto no desktop), **bg mobile** da seção de Países, e
+  correção de **overflow horizontal** (glow da seção Local). A **LP2** já nasceu
+  responsiva (desktop + mobile). **Não há mais trabalho visual pendente** — qualquer
+  mexida em layout daqui pra frente é só se o Felipe pedir um ajuste pontual.
 - **➡️ Fase atual = FASE 2 (o ouro, 75% da nota): Formulário (YayForms) + Integração
   CRM (Datacrazy) + Tracking (UTM/SCK/SRC).** Ver §2.2–2.4, §5 (estratégia de UTMs) e
   Fase 2 do §10. Depois Fase 3 (deploy Vercel + README + vídeo de evidência).
@@ -552,9 +564,13 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 
 ---
 
-## 14. Criação da LP2 via Figma MCP (da comunidade)
+## 14. Criação da LP2 via Figma MCP (da comunidade) — ✅ CONCLUÍDA
 
-> A **LP2 será reconstruída a partir de um arquivo do Figma**, lendo o design via
+> **✅ LP2 já construída** (Figma node 8304-51 → `src/app/lp2/`, ver §11). Esta
+> seção fica como REFERÊNCIA do método/setup do MCP, caso seja preciso ajustar a
+> LP2 ou montar uma LP3 a partir do Figma.
+>
+> A **LP2 foi reconstruída a partir de um arquivo do Figma**, lendo o design via
 > **MCP**. Existe o MCP **oficial** do Figma (Dev Mode MCP, roda dentro do app
 > desktop do Figma) e um da **comunidade** — **vamos usar o da comunidade**:
 > **Framelink Figma MCP** (`figma-developer-mcp`, repo `GLips/Figma-Context-MCP`).
