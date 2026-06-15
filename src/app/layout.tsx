@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { tomatoGrotesk, spaceGrotesk } from "./fonts";
+import {
+  GoogleTagManagerScript,
+  GoogleTagManagerNoScript,
+} from "@/components/tracking/GoogleTagManager";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,6 +23,8 @@ export default function RootLayout({
       className={`${tomatoGrotesk.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background font-sans text-foreground">
+        <GoogleTagManagerScript />
+        <GoogleTagManagerNoScript />
         {children}
       </body>
     </html>
