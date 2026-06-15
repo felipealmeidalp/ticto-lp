@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { Header, Hero, FormCard, Footer } from "@/components/lp2";
+
+export const metadata: Metadata = {
+  title: "Crie sua conta grátis na Ticto | Ebulição",
+  description:
+    "Cadastre-se gratuitamente na maior e mais poderosa plataforma de vendas de produtos digitais e físicos do Brasil. Patrocinadora do Ebulição por Rafa Prado — crie sua conta e concorra a um iPhone 16 Pro.",
+};
 
 /**
  * LP2 — página de cadastro Ticto (campanha Ebulição / sorteio iPhone 16 Pro).
@@ -15,7 +22,7 @@ export default function Lp2Page() {
             coordenadas do Figma, em % → escalam com a viewport. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-0"
+          className="pointer-events-none absolute inset-0 z-0 opacity-80 lg:opacity-100"
           style={{
             backgroundImage: [
               // leve glow no topo-esquerdo — bem esfumaçado
