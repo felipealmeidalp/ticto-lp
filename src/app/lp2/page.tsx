@@ -10,16 +10,22 @@ export default function Lp2Page() {
     <main className="flex min-h-screen flex-col overflow-x-hidden bg-[#030712] text-white">
       {/* área superior (fundo escuro + glows) — full-bleed e responsivo */}
       <div className="relative w-full flex-1">
-        {/* Glows teal do Figma (blobs #5BBED9 borrados): camada full-bleed, posições
-            em % → escalam com a viewport em qualquer largura, sem faixas nas laterais. */}
+        {/* Glows teal do Figma (node 8304-57): dois clusters de blobs #5BBED9 muito
+            borrados (blur ~460-480px) sangrando pelas bordas. Posições derivadas das
+            coordenadas do Figma, em % → escalam com a viewport. */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 z-0"
           style={{
             backgroundImage: [
-              "radial-gradient(55% 42% at 30% 40%, rgba(91,190,217,0.16), transparent 72%)",
-              "radial-gradient(34% 30% at 3% 12%, rgba(91,190,217,0.16), transparent 70%)",
-              "radial-gradient(46% 40% at 56% 72%, rgba(91,190,217,0.10), transparent 72%)",
+              // leve glow no topo-esquerdo — bem esfumaçado
+              "radial-gradient(46% 42% at 0% 12%, rgba(91,190,217,0.20), transparent 88%)",
+              // glow principal da esquerda — CENTER-LEFT (na altura do meio), sangra da borda
+              "radial-gradient(56% 60% at 2% 50%, rgba(91,190,217,0.40), transparent 84%)",
+              // glow forte na direita (o mais intenso), sangrando da borda direita
+              "radial-gradient(56% 56% at 92% 64%, rgba(91,190,217,0.60), transparent 82%)",
+              // bleed inferior (centro-direita)
+              "radial-gradient(60% 46% at 72% 104%, rgba(91,190,217,0.36), transparent 84%)",
             ].join(","),
           }}
         />
