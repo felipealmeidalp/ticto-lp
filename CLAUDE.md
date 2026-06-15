@@ -114,6 +114,8 @@ Tudo que descreve o desafio e o layout está dentro de `docs/`:
     proxy.ts                  # redireciona "/" → "/lp1" (Next 16: antigo middleware.ts)
     app/                      # rotas (App Router)
       layout.tsx             # layout global (fontes, metadata + GTM + PageViewTracker) — vale p/ TODAS as LPs
+      api/
+        meta/route.ts        # POST /api/meta — ponte client→Meta CAPI (server-side; usa src/tracking/meta.ts)
       lp1/
         page.tsx             # LP1 (Outlier Experience) — monta as seções via @/components/lp1
       # lp2/ (futuro)        # próxima landing page
@@ -131,8 +133,14 @@ Tudo que descreve o desafio e o layout está dentro de `docs/`:
         ui/                   # UI de marca da LP1 (lê config/lp1): CTAButton, WhatsappFloat
         index.ts              # barrel: re-exporta sections + ui
       lp2/                    # espelho pronto p/ a próxima LP (sections/, ui/)
-    tracking/                 # LÓGICA de tracking (não-componente) — disparo de eventos
-      trackEvent.ts           # gera event_id (dedupe Meta), push no dataLayer + evento custom p/ GTM acionar
+    tracking/                 # LÓGICA de tracking (não-componente)
+      trackEvent.ts           # [client] gera event_id (dedupe Meta), push no dataLayer + evento custom p/ GTM acionar
+      trackMetaEvent.ts       # [client] orquestra: gera id → POST /api/meta → push do user_data hasheado no dataLayer
+      metaCookies.ts          # [client] lê os cookies _fbp/_fbc do Meta Pixel (undefined se ainda não setados)
+      normalize.ts            # [puro] normalização Advanced Matching (país/estado/cidade/email/nome/telefone + split nome)
+      advancedMatching.ts     # [server] SHA-256/hex + buildUserData (normaliza + hasheia → user_data)
+      meta.ts                 # [server] envia evento p/ Meta Conversions API (import "server-only"; token secreto)
+      mock.ts                 # geo hardcoded p/ DEV LOCAL (fallback dos headers x-vercel-ip-*; só fora de prod)
     lib/
       tracking.ts             # captura/persistência de UTM/SCK/SRC (Fase 2 — a fazer)
       utils.ts                # helper cn()
@@ -333,15 +341,18 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 - [x] Helper **`trackEvent(eventName, params?)`** (`src/tracking/trackEvent.ts`): gera
       `event_id` (`crypto.randomUUID`), faz push no `dataLayer` e dispara um **evento
       custom** (nome = acionador no GTM). Retorna o `event_id` p/ a dedupe na CAPI.
-- [x] **`pageView` global**: `components/tracking/PageViewTracker` (client) chama
-      `trackEvent("pageView")` no load e a cada navegação de rota — vale p/ todas as LPs.
-- [ ] Configurar o **Meta Pixel** (browser) pelo GTM: `PageView` + evento de conversão
-      no submit do form (`Lead`/`CompleteRegistration`).
-- [ ] **Conversions API (CAPI) server-side** da Meta com **Advanced Matching**:
-      enviar os dados do lead (nome, e-mail, telefone) **hasheados em SHA-256** no
-      servidor, casando com o evento do browser via **`event_id` (deduplicação)**.
-      Avaliar GTM Server-Side (sGTM) **ou** uma **Route Handler do Next** (`/app/api/...`)
-      como endpoint do servidor.
+- [x] **`PageView` global**: `components/tracking/PageViewTracker` (client) chama
+      `trackMetaEvent("PageView")` no load e a cada navegação de rota — vale p/ todas as LPs.
+- [x] Configurar o **Meta Pixel** (browser) pelo GTM: tag do Pixel já criada no container,
+      acionando `PageView` e lendo `event_id`/`user_data` do dataLayer (dedupe com a CAPI).
+      → Falta só o **evento de conversão `Lead`** no submit do form (chega na Fase 2 com o YayForms).
+- [x] **Conversions API (CAPI) server-side** da Meta via **Route Handler do Next**
+      (`/api/meta` → `meta.ts`), com dedupe por **`event_id`** + `_fbp`/`_fbc` + IP/UA.
+- [x] **Advanced Matching** (`normalize.ts` + `advancedMatching.ts`): normaliza e hasheia
+      em **SHA-256/hex** país/estado/cidade (geo via headers da Vercel / `MOCK_GEO`) e —
+      pronto pro Lead — e-mail/nome/sobrenome/telefone. Os hashes vão pra Meta **e** pro
+      dataLayer (devolvidos pela rota). **Falta:** chamar `trackMetaEvent("Lead", ...)` no
+      submit do form (Fase 2, com o YayForms).
 - [ ] Repassar os **UTM/SCK/SRC** (lib/tracking.ts) também para os eventos (browser e
       server), pra atribuição bater na Meta.
 - [ ] Validar com o **Test Events / Events Manager** da Meta (qualidade da
@@ -405,11 +416,16 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
   correção de **overflow horizontal** (glow da seção Local). A **LP2** já nasceu
   responsiva (desktop + mobile). **Não há mais trabalho visual pendente** — qualquer
   mexida em layout daqui pra frente é só se o Felipe pedir um ajuste pontual.
-- **Tracking client-side já instalado (início da FASE 3):** GTM nas duas LPs (via
-  layout global, ID em `NEXT_PUBLIC_GTM_ID`), helper `trackEvent` (`src/tracking/`) e
-  evento **`pageView` global** (`PageViewTracker`). Arquitetura/pastas documentadas no
-  **§15**. Falta o **Meta Pixel** (pelo GTM) e a **CAPI server-side** (dedupe por
-  `event_id` + Advanced Matching nome/e-mail/telefone hasheados).
+- **Tracking client-side + CAPI server-side + Advanced Matching já prontos (FASE 3 em
+  andamento):** GTM nas duas LPs (layout global, ID em `NEXT_PUBLIC_GTM_ID`), orquestrador
+  `trackMetaEvent` (`src/tracking/`), **`PageView` global** (`PageViewTracker`) saindo no
+  browser E na **Meta CAPI** (`/api/meta`) com dedupe por `event_id` + `_fbp`/`_fbc` +
+  IP/UA + **geo normalizada/hasheada em SHA-256** (`normalize.ts`/`advancedMatching.ts`;
+  geo via headers da Vercel ou `MOCK_GEO` local). O `user_data` hasheado também vai pro
+  dataLayer. Pronto pra receber o **Lead** (nome/e-mail/telefone). Arquitetura no **§15**.
+  A **tag do Meta Pixel no GTM já está configurada** (PageView browser + dedupe). Falta só
+  chamar `trackMetaEvent("Lead", ...)` no submit do form + a tag de conversão `Lead` no GTM
+  (Fase 2, com o YayForms).
 - **➡️ Fase atual = FASE 2 (o ouro, 75% da nota): Formulário (YayForms) + Integração
   CRM (Datacrazy) + Tracking (UTM/SCK/SRC).** Ver §2.2–2.4, §5 (estratégia de UTMs) e
   Fase 2 do §10. **Em paralelo, FASE 3 já iniciada** (client-side pronto, ver §15);
@@ -690,9 +706,12 @@ https://www.figma.com/design/<FILE_KEY>/<nome>?node-id=<NODE_ID>
 
 ## 15. Arquitetura de Tracking (GTM + Meta dedupe) — onde mora cada coisa
 
-> Estado: **client-side instalado** (GTM + `trackEvent` + `pageView` global). Falta o
-> Meta Pixel (via GTM) e a **CAPI server-side** (Fase 3, §10). Esta seção é o mapa de
-> ONDE criar cada peça de tracking e COMO o fluxo se encaixa.
+> Estado: **PageView 100% fechado** — client-side + CAPI server-side + Advanced Matching
+> (GTM + `trackEvent`/`trackMetaEvent` + Pixel no browser E na CAPI, com geo
+> normalizada/hasheada e dedupe por `event_id`). A **tag do Meta Pixel no GTM já está
+> configurada**. O fluxo está **pronto pra receber os dados do Lead** (nome/e-mail/telefone):
+> falta só **chamar `trackMetaEvent("Lead", ...)`** no submit (Fase 2, com o YayForms) e
+> criar a tag de conversão `Lead` no GTM. Esta seção é o mapa de ONDE criar cada peça.
 
 ### 15.1. Onde fica cada coisa (regra de pasta)
 - **`src/components/tracking/`** → tudo que é **componente React** de analytics
@@ -700,16 +719,35 @@ https://www.figma.com/design/<FILE_KEY>/<nome>?node-id=<NODE_ID>
   - `GoogleTagManager.tsx` → `GoogleTagManagerScript` (snippet `gtm.js`, `next/script`
     `afterInteractive`) + `GoogleTagManagerNoScript` (iframe fallback). Lê
     `process.env.NEXT_PUBLIC_GTM_ID`; **se a env não existir, não injeta nada**.
-  - `PageViewTracker.tsx` (`"use client"`) → dispara `trackEvent("pageView")` no load e
+  - `PageViewTracker.tsx` (`"use client"`) → chama `trackMetaEvent("PageView")` no load e
     a cada mudança de `usePathname()` (navegação client-side entre LPs também conta).
-- **`src/tracking/`** → **lógica** de tracking que NÃO é componente (funções puras /
-  helpers de disparo). Hoje: `trackEvent.ts`. É aqui que entram futuros disparadores
-  client-side (ex.: `trackLead`) e utilidades de evento.
+    Usa a grafia padrão da Meta (`PageView`) no dataLayer e na CAPI.
+- **`src/tracking/`** → **lógica** de tracking que NÃO é componente. Marcar sempre se o
+  arquivo é client ou server:
+  - `trackMetaEvent.ts` **[client]** → **orquestrador**: gera `event_id`, lê `_fbp`/`_fbc`,
+    `POST /api/meta` (com PII do lead se houver), e empurra o `user_data` (hasheado, que
+    o servidor devolve) no dataLayer via `trackEvent`. **Reusar p/ PageView e Lead.**
+  - `trackEvent.ts` **[client]** → push no dataLayer + evento custom; aceita `event_id`
+    nos params (p/ casar com a CAPI) e expõe `newEventId()`.
+  - `metaCookies.ts` **[client]** → lê os cookies `_fbp`/`_fbc` do Pixel (lê `document`).
+  - `normalize.ts` **[puro]** → regras de normalização do Advanced Matching (ver §15.5).
+  - `advancedMatching.ts` **[server]** → `sha256Hex` + `buildUserData` (normaliza + hasheia
+    → monta o `user_data`). `import "server-only"`.
+  - `meta.ts` **[server]** → envia o evento pra Meta CAPI. Tem `import "server-only"`
+    (nunca pode ir ao client) e usa o token secreto. **Só importar em código server**.
+  - `mock.ts` → geo hardcoded (`MOCK_GEO`) p/ DEV LOCAL — fallback dos headers da Vercel.
+- **`src/app/api/meta/route.ts`** (`runtime = "nodejs"`) → o **Route Handler** que liga
+  client→server. Recebe o POST, completa `client_ip_address`/`client_user_agent` (headers)
+  e a **geo dos headers da Vercel** (`x-vercel-ip-country`/`-country-region`/`-city`; em
+  local cai no `MOCK_GEO`, só fora de prod), chama `buildUserData` → `sendMetaEvent` e
+  **devolve o `user_data` hasheado** pro cliente pôr no dataLayer. Sempre responde 200.
 - **`src/lib/tracking.ts`** → reservado p/ **captura/persistência de UTM/SCK/SRC** (Fase
   2, ainda a fazer). Não confundir com `src/tracking/` (disparo de eventos).
-- **Env:** `NEXT_PUBLIC_GTM_ID` (precisa do prefixo `NEXT_PUBLIC_` p/ ir ao client).
-  Documentada em `.env.example`; o `.env`/`.env.local` real fica fora do git
-  (`.gitignore` tem `!.env.example` p/ versionar só o exemplo).
+- **Envs:** `NEXT_PUBLIC_GTM_ID` (client). **Meta CAPI (server, SEM `NEXT_PUBLIC` — token
+  secreto):** `META_PIXEL_ID`, `META_CAPI_TOKEN`, opcionais `META_GRAPH_API_VERSION`
+  (default `v21.0`) e `META_TEST_EVENT_CODE` (Test Events). Sem credenciais, a
+  `sendMetaEvent` faz **no-op (`skipped`)** — não quebra dev/local. Tudo em
+  `.env.example`; `.env`/`.env.local` fora do git (`.gitignore` tem `!.env.example`).
 
 ### 15.2. Como o `trackEvent` funciona (a ponte da dedupe)
 `trackEvent(eventName, params?)` (`src/tracking/trackEvent.ts`):
@@ -732,3 +770,46 @@ https://www.figma.com/design/<FILE_KEY>/<nome>?node-id=<NODE_ID>
   Pixel (browser) quanto à CAPI (server) — é a chave da deduplicação.
 - **UTM/SCK/SRC nos eventos:** quando a `lib/tracking.ts` (Fase 2) existir, passar os
   params no 2º arg do `trackEvent` (`params`) p/ entrarem no mesmo push do dataLayer.
+
+### 15.4. Fluxo server-side (Meta Conversions API) — via `trackMetaEvent`
+Todo evento (PageView, Lead) sai por **dois caminhos com o MESMO `event_id`** (a Meta
+deduplica). Orquestrado por `trackMetaEvent(eventName, lead?)`:
+1. Gera o `event_id` (`newEventId`) e lê `_fbp`/`_fbc` (`metaCookies`).
+2. **Servidor (CAPI):** `POST /api/meta` → o Route Handler completa IP/UA (headers) +
+   geo (headers da Vercel / `MOCK_GEO`), `buildUserData` **normaliza + hasheia**, a
+   `meta.ts` envia pro Graph API, e a rota **devolve o `user_data` hasheado**.
+3. **Browser (Pixel via GTM):** `trackEvent(eventName, { event_id, user_data })` empurra
+   o evento custom + o `user_data` (já hasheado) no dataLayer → a tag do Meta Pixel no
+   GTM dispara lendo o `event_id` (Data Layer Variable) e o `user_data` p/ Advanced
+   Matching no browser. Nome na **grafia padrão da Meta** (`PageView`, `Lead`).
+- **Dedupe:** Pixel e CAPI casam por **(mesmo `event_name`) + (mesmo `event_id`)**.
+- **Resiliência:** se o `POST /api/meta` falhar, o evento ainda é disparado no GTM (sem o
+  `user_data` do servidor) — tracking não quebra a navegação.
+- **Race condition aceita no PageView:** no 1º load o Pixel pode não ter setado
+  `_fbp`/`_fbc`; vai **sem** eles (ok pro PageView). Navegações seguintes já têm.
+- **PageView × Lead:** o PageView leva só **localização** (geo). O **Lead** (Fase 2, no
+  submit) leva também **nome/e-mail/telefone** — basta chamar `trackMetaEvent("Lead",
+  { fullName, email, phone })`; a normalização/hash já está pronta.
+
+### 15.5. Regras de normalização do Advanced Matching (`normalize.ts`)
+Tudo é normalizado e **depois hasheado em SHA-256 (hex, 64 chars)**, indo no `user_data`
+como **array de 1 hash** (`"ct": ["<sha256>"]`). Não-hasheados: `client_ip_address`,
+`client_user_agent`, `fbp`, `fbc`.
+
+| Campo | Origem | Regra | Ex. |
+|---|---|---|---|
+| `country` | header `x-vercel-ip-country` | caixa baixa | `BR`→`br` |
+| `st` | header `x-vercel-ip-country-region` | caixa baixa | `SP`→`sp` |
+| `ct` | header `x-vercel-ip-city` | URL-decode → caixa baixa → sem acento → só `[a-z0-9]` | `São Paulo`→`saopaulo` |
+| `em` | form | trim + caixa baixa (mantém `@` e `.`) | `Fulano.Detal@Gmail.com`→`fulano.detal@gmail.com` |
+| `fn`/`ln` | form (nome completo) | **split** no 1º espaço (antes=fn, resto=ln) → caixa baixa, sem acento/pontuação/espaço | `Luiz Felipe...`→fn `luiz`, ln `felipe...` |
+| `ph` | form | só dígitos (DDI+DDD+número) | `+55 (11) 99999-8888`→`5511999998888` |
+
+- **Nome completo com 1 palavra só** → manda só `fn` (sem `ln`).
+- **Geo só funciona na Vercel** (headers `x-vercel-ip-*`); em local usa `MOCK_GEO`
+  (`mock.ts`), aplicado **só fora de produção**.
+- **Tudo que vai pro evento também vai pro dataLayer** (os hasheáveis já hasheados),
+  porque o servidor devolve o `user_data` e o `trackMetaEvent` faz o push.
+- **Debug — duas versões no dataLayer:** a rota devolve `user_data` (hasheado, idêntico ao
+  enviado à Meta) **e** `user_data_raw` (mesmos campos normalizados **sem hash**). Os dois
+  vão pro dataLayer; **só o hasheado vai pra Meta**. O `user_data_raw` é só p/ conferência.
