@@ -26,18 +26,26 @@ declare global {
   }
 }
 
+/** Gera um event_id aleatório (dedupe na Meta). */
+export function newEventId(): string {
+  return crypto.randomUUID();
+}
+
 /**
  * Dispara um evento personalizado no dataLayer pro GTM acionar.
  *
  * @param eventName  Nome do evento custom (acionador no GTM).
- * @param params     Dados extras opcionais a anexar no push (ex.: UTMs).
- * @returns          O `event_id` gerado (use o MESMO no server-side p/ dedupe).
+ * @param params     Dados extras opcionais a anexar no push (ex.: `user_data`,
+ *                   UTMs). Pode trazer um `event_id` próprio (p/ casar com um
+ *                   disparo server-side já feito); senão, um novo é gerado.
+ * @returns          O `event_id` usado (gere/reuse o MESMO no server-side p/ dedupe).
  */
 export function trackEvent(
   eventName: string,
   params: Record<string, unknown> = {},
 ): string {
-  const eventId = crypto.randomUUID();
+  const eventId =
+    typeof params.event_id === "string" ? params.event_id : newEventId();
 
   // SSR / pré-hidratação: sem window não há dataLayer. Retorna o id mesmo assim.
   if (typeof window === "undefined") return eventId;
@@ -45,8 +53,8 @@ export function trackEvent(
   window.dataLayer = window.dataLayer ?? [];
   window.dataLayer.push({
     event: eventName,
-    event_id: eventId,
     ...params,
+    event_id: eventId,
   });
 
   return eventId;
