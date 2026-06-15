@@ -31,7 +31,9 @@ function FooterDesktop() {
             {footer.social.map((s) => (
               <li key={s.label}>
                 <a
-                  href="#"
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={s.label}
                   className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 transition-colors hover:bg-white/5"
                 >
@@ -52,6 +54,8 @@ function FooterDesktop() {
               <a
                 key={link.label}
                 href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-2 border-b border-white/10 py-4 font-tomato text-[16px] leading-[1.5] tracking-[-0.011em] text-white"
               >
                 {link.label}
@@ -87,7 +91,12 @@ function FooterDesktop() {
             <Image key={seal.label} src={seal.src} alt={seal.label} width={seal.width} height={seal.height} className="h-11 w-auto" />
           ))}
         </div>
-        <a href="#" className="font-sans text-[14px] leading-[1.5] tracking-[-0.011em] text-[#D9D9D9] underline">
+        <a
+          href={footer.legalHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-sans text-[14px] leading-[1.5] tracking-[-0.011em] text-[#D9D9D9] underline"
+        >
           {footer.legal}
         </a>
       </div>
@@ -111,9 +120,11 @@ function FooterMobile() {
           <a
             key={link.label}
             href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex items-center justify-center gap-2 border-b border-white/10 py-4 font-tomato text-[16px] leading-[1.5] tracking-[-0.011em] text-white"
           >
-            {"labelMobile" in link ? (link as { labelMobile?: string }).labelMobile : link.label}
+            {link.label}
             {link.arrow && (
               <img src="/images/lp2/arrow-narrow-right.svg" alt="" aria-hidden className="h-[14px] w-[14px]" />
             )}
@@ -155,7 +166,12 @@ function FooterMobile() {
       <p className="font-sans text-[14px] leading-[1.5] tracking-[-0.011em] text-[#D9D9D9]">
         {footer.copyright}
       </p>
-      <a href="#" className="font-tomato text-[14px] leading-[1.5] tracking-[-0.011em] text-white">
+      <a
+        href={footer.legalHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-tomato text-[14px] leading-[1.5] tracking-[-0.011em] text-white"
+      >
         {footer.legal}
       </a>
     </div>
@@ -169,13 +185,15 @@ function AppBadge({
   apple,
   className = "",
 }: {
-  badge: { label: string; icon: string };
+  badge: { label: string; icon: string; href: string };
   apple: boolean;
   className?: string;
 }) {
   return (
     <a
-      href="#"
+      href={badge.href}
+      target="_blank"
+      rel="noopener noreferrer"
       aria-label={badge.label}
       className={`flex h-14 items-center justify-center rounded-full border border-white/20 ${
         apple ? "px-[30px]" : "px-[22px]"
