@@ -325,11 +325,20 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
       responsiva (desktop + mobile). Assets em `public/images/lp2/`.
 
 ### Fase 2 — Formulário, integração e tracking
-- [ ] Montar formulário no YayForms (nome, e-mail, telefone + hidden UTM/SCK/SRC).
-- [ ] Configurar integração YayForms → Datacrazy e validar com submit de teste.
-- [ ] Implementar `lib/tracking.ts` (captura/persistência de UTMs). → commit próprio
-- [ ] Embeddar o YayForms na LP e conectar o repasse de params. → commit próprio
+- [x] Montar formulário no YayForms (nome, e-mail, telefone).
+- [x] **Embeddar o YayForms nas DUAS LPs + repasse de UTM/SCK/SRC** — feito via
+      `data-yf-transitive-search-params` (lê os params da URL e os repassa ao form/CRM):
+      - **LP1:** overlay full-page (`YayFormsModal`, widget `wBMNjOb`) aberto pelos
+        botões de compra dos cards de ingresso — `config/lp1/forms.ts`.
+      - **LP2:** embed **inline** (`YayFormsInline`, widget `RDNrm1B`) no lugar do
+        card de cadastro (`FormCard`) — `config/lp2/forms.ts`. O mock visual saiu.
+- [ ] **Configurar integração YayForms → Datacrazy e validar com submit de teste** ← FALTA.
 - [ ] Testar fluxo ponta a ponta: URL com params → submit → lead no Datacrazy com params.
+
+> **Sobre `lib/tracking.ts`:** o repasse de UTM/SCK/SRC ao form foi resolvido pelo
+> atributo nativo `data-yf-transitive-search-params` do YayForms (o embed lê a URL
+> sozinho), então **não foi preciso** persistir os params em JS. O `lib/tracking.ts`
+> só seria necessário se quiséssemos os params também nos eventos da Meta (Fase 3).
 
 ### Fase 3 — Tracking & Analytics (GTM + Meta server-side) — NOVA TAREFA
 > Trackeamento das **duas LPs** (LP1 e LP2). Tag manager centralizando os eventos +
@@ -426,10 +435,18 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
   A **tag do Meta Pixel no GTM já está configurada** (PageView browser + dedupe). Falta só
   chamar `trackMetaEvent("Lead", ...)` no submit do form + a tag de conversão `Lead` no GTM
   (Fase 2, com o YayForms).
-- **➡️ Fase atual = FASE 2 (o ouro, 75% da nota): Formulário (YayForms) + Integração
-  CRM (Datacrazy) + Tracking (UTM/SCK/SRC).** Ver §2.2–2.4, §5 (estratégia de UTMs) e
-  Fase 2 do §10. **Em paralelo, FASE 3 já iniciada** (client-side pronto, ver §15);
-  falta Pixel + CAPI server-side. Depois Fase 4 (deploy Vercel + README + vídeo).
+- **✅ Formulários das DUAS LPs implementados + repasse de UTM/SCK/SRC.** O YayForms
+  já está embeddado e funcional nas duas páginas, com os params da URL repassados via
+  `data-yf-transitive-search-params`:
+  - **LP1** → overlay full-page (`YayFormsModal`, widget `wBMNjOb`) pelos botões dos
+    cards de ingresso.
+  - **LP2** → embed **inline** (`YayFormsInline`, widget `RDNrm1B`) no lugar do
+    `FormCard` (o mock visual saiu). Componente irmão do modal, em `components/forms/`.
+- **➡️ Fase atual = FASE 2 — falta SÓ a Integração CRM (Datacrazy):** configurar a
+  integração YayForms → Datacrazy e validar com um submit de teste que o lead **e os
+  params** (utm_*/sck/src) chegam ao CRM (ponta a ponta). Ver §2.3 e Fase 2 do §10.
+  **Em paralelo, FASE 3 já iniciada** (client-side + CAPI prontos, ver §15); falta o
+  evento `Lead` no submit. Depois Fase 4 (deploy Vercel + README + vídeo).
 
 ### Convenções firmadas (REUSAR nas próximas seções)
 - **Botões CTA (3 tipos, NÃO confundir):**
