@@ -4,6 +4,7 @@ import {
   GoogleTagManagerScript,
   GoogleTagManagerNoScript,
 } from "@/components/tracking/GoogleTagManager";
+import { PageViewTracker } from "@/components/tracking/PageViewTracker";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-background font-sans text-foreground">
         <GoogleTagManagerScript />
         <GoogleTagManagerNoScript />
+        <PageViewTracker />
         {children}
       </body>
     </html>

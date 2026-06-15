@@ -113,7 +113,7 @@ Tudo que descreve o desafio e o layout está dentro de `docs/`:
   src/
     proxy.ts                  # redireciona "/" → "/lp1" (Next 16: antigo middleware.ts)
     app/                      # rotas (App Router)
-      layout.tsx             # layout global (fontes, metadata) — vale p/ todas as LPs
+      layout.tsx             # layout global (fontes, metadata + GTM + PageViewTracker) — vale p/ TODAS as LPs
       lp1/
         page.tsx             # LP1 (Outlier Experience) — monta as seções via @/components/lp1
       # lp2/ (futuro)        # próxima landing page
@@ -123,13 +123,18 @@ Tudo que descreve o desafio e o layout está dentro de `docs/`:
         Container.tsx  Section.tsx  Card.tsx  Divider.tsx  WhatsappIcon.tsx
         index.ts              # barrel de exports
       forms/                  # COMPARTILHADO — embed YayForms + repasse de UTMs
+      tracking/               # COMPARTILHADO — analytics client-side (vale p/ todas as LPs via layout)
+        GoogleTagManager.tsx  # snippet GTM: <GoogleTagManagerScript> (head) + <GoogleTagManagerNoScript> (body)
+        PageViewTracker.tsx   # client: dispara trackEvent("pageView") no load e a cada navegação de rota
       lp1/                    # tudo da LP1
         sections/             # uma pasta/arquivo por seção (Navbar, Hero, ... Footer)
         ui/                   # UI de marca da LP1 (lê config/lp1): CTAButton, WhatsappFloat
         index.ts              # barrel: re-exporta sections + ui
       lp2/                    # espelho pronto p/ a próxima LP (sections/, ui/)
+    tracking/                 # LÓGICA de tracking (não-componente) — disparo de eventos
+      trackEvent.ts           # gera event_id (dedupe Meta), push no dataLayer + evento custom p/ GTM acionar
     lib/
-      tracking.ts             # captura/persistência de UTM/SCK/SRC
+      tracking.ts             # captura/persistência de UTM/SCK/SRC (Fase 2 — a fazer)
       utils.ts                # helper cn()
     config/
       lp1/                    # dados estáticos da LP1 (event, speakers, pricing, faq...)
@@ -322,8 +327,14 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 > Trackeamento das **duas LPs** (LP1 e LP2). Tag manager centralizando os eventos +
 > rastreamento avançado da Meta com **correspondência de dados** (nome, e-mail,
 > telefone) por **server-side** (Conversions API), não só pixel no browser.
-- [ ] Instalar o **Google Tag Manager (GTM)** nas duas LPs (container único; injetar
-      via `next/script` no `layout.tsx` global, com `dataLayer` inicializado).
+- [x] Instalar o **Google Tag Manager (GTM)** nas duas LPs (container único; injetado
+      via `next/script` no `layout.tsx` global, com `dataLayer` inicializado). → ID em
+      `NEXT_PUBLIC_GTM_ID` (`.env.example`); componente `components/tracking/GoogleTagManager`.
+- [x] Helper **`trackEvent(eventName, params?)`** (`src/tracking/trackEvent.ts`): gera
+      `event_id` (`crypto.randomUUID`), faz push no `dataLayer` e dispara um **evento
+      custom** (nome = acionador no GTM). Retorna o `event_id` p/ a dedupe na CAPI.
+- [x] **`pageView` global**: `components/tracking/PageViewTracker` (client) chama
+      `trackEvent("pageView")` no load e a cada navegação de rota — vale p/ todas as LPs.
 - [ ] Configurar o **Meta Pixel** (browser) pelo GTM: `PageView` + evento de conversão
       no submit do form (`Lead`/`CompleteRegistration`).
 - [ ] **Conversions API (CAPI) server-side** da Meta com **Advanced Matching**:
@@ -394,11 +405,15 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
   correção de **overflow horizontal** (glow da seção Local). A **LP2** já nasceu
   responsiva (desktop + mobile). **Não há mais trabalho visual pendente** — qualquer
   mexida em layout daqui pra frente é só se o Felipe pedir um ajuste pontual.
+- **Tracking client-side já instalado (início da FASE 3):** GTM nas duas LPs (via
+  layout global, ID em `NEXT_PUBLIC_GTM_ID`), helper `trackEvent` (`src/tracking/`) e
+  evento **`pageView` global** (`PageViewTracker`). Arquitetura/pastas documentadas no
+  **§15**. Falta o **Meta Pixel** (pelo GTM) e a **CAPI server-side** (dedupe por
+  `event_id` + Advanced Matching nome/e-mail/telefone hasheados).
 - **➡️ Fase atual = FASE 2 (o ouro, 75% da nota): Formulário (YayForms) + Integração
   CRM (Datacrazy) + Tracking (UTM/SCK/SRC).** Ver §2.2–2.4, §5 (estratégia de UTMs) e
-  Fase 2 do §10. **Próxima tarefa = FASE 3 (trackeamento das LPs): GTM + rastreamento
-  avançado da Meta (Pixel + Conversions API server-side com Advanced Matching —
-  nome/e-mail/telefone hasheados).** Depois Fase 4 (deploy Vercel + README + vídeo).
+  Fase 2 do §10. **Em paralelo, FASE 3 já iniciada** (client-side pronto, ver §15);
+  falta Pixel + CAPI server-side. Depois Fase 4 (deploy Vercel + README + vídeo).
 
 ### Convenções firmadas (REUSAR nas próximas seções)
 - **Botões CTA (3 tipos, NÃO confundir):**
@@ -670,3 +685,50 @@ https://www.figma.com/design/<FILE_KEY>/<nome>?node-id=<NODE_ID>
 > **Observação:** o Framelink MCP **lê** o Figma (design → dados), ele **não gera os
 > componentes sozinho** — quem escreve o React/Tailwind seguindo as convenções do
 > projeto é o agente. O MCP é a ponte de leitura fiel do design.
+
+---
+
+## 15. Arquitetura de Tracking (GTM + Meta dedupe) — onde mora cada coisa
+
+> Estado: **client-side instalado** (GTM + `trackEvent` + `pageView` global). Falta o
+> Meta Pixel (via GTM) e a **CAPI server-side** (Fase 3, §10). Esta seção é o mapa de
+> ONDE criar cada peça de tracking e COMO o fluxo se encaixa.
+
+### 15.1. Onde fica cada coisa (regra de pasta)
+- **`src/components/tracking/`** → tudo que é **componente React** de analytics
+  (montado no `layout.tsx` global, então vale p/ TODAS as LPs):
+  - `GoogleTagManager.tsx` → `GoogleTagManagerScript` (snippet `gtm.js`, `next/script`
+    `afterInteractive`) + `GoogleTagManagerNoScript` (iframe fallback). Lê
+    `process.env.NEXT_PUBLIC_GTM_ID`; **se a env não existir, não injeta nada**.
+  - `PageViewTracker.tsx` (`"use client"`) → dispara `trackEvent("pageView")` no load e
+    a cada mudança de `usePathname()` (navegação client-side entre LPs também conta).
+- **`src/tracking/`** → **lógica** de tracking que NÃO é componente (funções puras /
+  helpers de disparo). Hoje: `trackEvent.ts`. É aqui que entram futuros disparadores
+  client-side (ex.: `trackLead`) e utilidades de evento.
+- **`src/lib/tracking.ts`** → reservado p/ **captura/persistência de UTM/SCK/SRC** (Fase
+  2, ainda a fazer). Não confundir com `src/tracking/` (disparo de eventos).
+- **Env:** `NEXT_PUBLIC_GTM_ID` (precisa do prefixo `NEXT_PUBLIC_` p/ ir ao client).
+  Documentada em `.env.example`; o `.env`/`.env.local` real fica fora do git
+  (`.gitignore` tem `!.env.example` p/ versionar só o exemplo).
+
+### 15.2. Como o `trackEvent` funciona (a ponte da dedupe)
+`trackEvent(eventName, params?)` (`src/tracking/trackEvent.ts`):
+1. Gera um **`event_id`** com `crypto.randomUUID()`.
+2. Garante `window.dataLayer` e dá `push({ event: eventName, event_id, ...params })`.
+3. A chave `event` faz o GTM **acionar** (trigger tipo **Custom Event** com esse nome).
+4. **Retorna o `event_id`** → o MESMO id deve ir no disparo **server-side (CAPI)**, pra
+   a Meta **deduplicar** o evento que chega pelo Pixel (browser) e pela CAPI (servidor).
+
+> Quem chama decide o **nome do evento** (ex.: `"pageView"`, `"lead"`). O nome é o que
+> o GTM usa como acionador — combinar nome aqui ↔ trigger no GTM.
+
+### 15.3. Convenções de tracking (REUSAR)
+- **Novo evento de conversão** (ex.: submit do form): chamar `trackEvent("lead")` no
+  ponto de disparo, **guardar o `event_id` retornado** e mandar esse mesmo id no
+  payload da CAPI (quando ela existir) p/ casar a dedupe.
+- **Acionador no GTM:** sempre **Custom Event** com o nome passado ao `trackEvent`
+  (não usar o trigger nativo "Page View" do GTM — nossos eventos já carregam `event_id`).
+- **`event_id` no GTM:** ler via **Data Layer Variable** `event_id` e repassar tanto ao
+  Pixel (browser) quanto à CAPI (server) — é a chave da deduplicação.
+- **UTM/SCK/SRC nos eventos:** quando a `lib/tracking.ts` (Fase 2) existir, passar os
+  params no 2º arg do `trackEvent` (`params`) p/ entrarem no mesmo push do dataLayer.
