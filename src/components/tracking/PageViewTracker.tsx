@@ -2,20 +2,23 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { trackEvent } from "@/tracking/trackEvent";
+import { trackMetaEvent } from "@/tracking/trackMetaEvent";
 
 /**
- * Dispara o evento `pageView` (via trackEvent → dataLayer → GTM) assim que a
- * página carrega. Plugado no layout global, então vale pra TODAS as páginas.
+ * Dispara o `PageView` assim que a página carrega. Plugado no layout global,
+ * então vale pra TODAS as páginas.
  *
- * Re-dispara a cada mudança de rota (navegação client-side entre LPs também
- * conta como uma nova visualização de página).
+ * Usa `trackMetaEvent`, que dispara o evento no GTM (browser) E na Meta CAPI
+ * (server) com o mesmo `event_id` (dedupe). No PageView só vão os dados de
+ * LOCALIZAÇÃO (país/estado/cidade via headers da Vercel) — sem nome/e-mail ainda.
+ *
+ * Re-dispara a cada mudança de rota (navegação client-side também é page view).
  */
 export function PageViewTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
-    trackEvent("pageView");
+    void trackMetaEvent("PageView");
   }, [pathname]);
 
   return null;
