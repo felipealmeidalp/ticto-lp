@@ -23,7 +23,7 @@ function FooterDesktop() {
       <div className="flex gap-8 border-b border-white/10 pb-8">
         {/* coluna 1 — logo + tagline + social */}
         <div className="flex flex-1 flex-col gap-8">
-          <img src="/images/lp2/footer-logo.svg" alt="Ticto" className="h-14 w-auto" />
+          <img src="/images/lp2/footer-logo.svg" alt="Ticto" className="h-14 w-auto self-start" />
           <p className="font-tomato text-[16px] leading-[1.5] tracking-[-0.011em] text-[#D9D9D9]">
             {footer.tagline}
           </p>
@@ -68,9 +68,9 @@ function FooterDesktop() {
           <h3 className="font-tomato text-[16px] font-bold leading-[1.5] tracking-[-0.011em] text-white">
             {footer.app.title}
           </h3>
-          <div className="flex flex-wrap gap-4">
+          <div className="flex gap-4">
             {footer.app.badges.map((b, i) => (
-              <AppBadge key={b.label} badge={b} apple={i === 1} />
+              <AppBadge key={b.label} badge={b} apple={i === 1} className="flex-1" />
             ))}
           </div>
           <CtaButton label={footer.app.cta} />
