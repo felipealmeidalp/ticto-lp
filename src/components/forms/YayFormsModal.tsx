@@ -42,6 +42,15 @@ type YayFormsModalProps = {
    * Vira o atributo `data-yf-transitive-search-params` (lista separada por vírgula).
    */
   transitiveSearchParams?: readonly string[];
+  /**
+   * Params dinâmicos (não vindos da URL de origem) que devem ser repassados ao
+   * form **só nesta abertura** — ex.: `{ ingresso: "backstage" }` conforme o card
+   * clicado na LP1. O YayForms só lê params da URL da página, então enquanto o
+   * modal está aberto escrevemos cada par aqui em `window.location` (preservando
+   * os params já existentes) e os removemos ao fechar. As chaves precisam estar
+   * em `transitiveSearchParams` pra o YayForms repassá-las.
+   */
+  extraParams?: Record<string, string>;
 };
 
 export function YayFormsModal({
@@ -49,6 +58,7 @@ export function YayFormsModal({
   open,
   onClose,
   transitiveSearchParams,
+  extraParams,
 }: YayFormsModalProps) {
   // Portal só depois de montar no client (evita mismatch de SSR).
   const [mounted, setMounted] = useState(false);
@@ -101,6 +111,29 @@ export function YayFormsModal({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
+
+  // Enquanto o modal está aberto, injeta os `extraParams` (ex.: ingresso=backstage)
+  // na URL da página — preservando os params já existentes (UTMs etc.) — pra o
+  // YayForms capturá-los junto via `transitiveSearchParams`, e os remove ao fechar.
+  // Roda em `open` (um render ANTES do `load()` do widget logo abaixo), garantindo
+  // que a URL já esteja pronta quando o iframe é construído.
+  const extraParamsKey = extraParams ? JSON.stringify(extraParams) : "";
+  useEffect(() => {
+    if (!open || !extraParamsKey) return;
+    const params = JSON.parse(extraParamsKey) as Record<string, string>;
+    const keys = Object.keys(params);
+    if (keys.length === 0) return;
+    const url = new URL(window.location.href);
+    for (const [key, value] of Object.entries(params)) {
+      if (value) url.searchParams.set(key, value);
+    }
+    window.history.replaceState(null, "", url);
+    return () => {
+      const cleanup = new URL(window.location.href);
+      for (const key of keys) cleanup.searchParams.delete(key);
+      window.history.replaceState(null, "", cleanup);
+    };
+  }, [open, extraParamsKey]);
 
   // Monta o widget quando o overlay JÁ ESTÁ no DOM (`rendered`), não no `open`:
   // o `window.yf.load()` varre o DOM atrás do `[data-yf-widget]`, então o div

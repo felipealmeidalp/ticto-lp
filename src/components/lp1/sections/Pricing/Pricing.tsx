@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { YayFormsModal } from "@/components/forms/YayFormsModal";
 import { SectionLabel } from "@/components/ui";
@@ -216,6 +216,17 @@ function PricingCard({
  */
 export function Pricing() {
   const [formOpen, setFormOpen] = useState(false);
+  // Categoria do card que abriu o form — vira o param `ingresso` no submit.
+  const [selectedTicket, setSelectedTicket] = useState<Ticket["key"] | null>(
+    null,
+  );
+
+  // `extraParams` estável (memoizado) pra não re-disparar o efeito de URL do
+  // modal a cada render. Sai apenas quando muda o ingresso selecionado.
+  const extraParams = useMemo(
+    () => (selectedTicket ? { ingresso: selectedTicket } : undefined),
+    [selectedTicket],
+  );
 
   return (
     <section id="ingressos" className="relative z-10 py-[74px] md:pb-36">
@@ -232,7 +243,10 @@ export function Pricing() {
             <PricingCard
               key={ticket.key}
               ticket={ticket}
-              onBuy={() => setFormOpen(true)}
+              onBuy={() => {
+                setSelectedTicket(ticket.key);
+                setFormOpen(true);
+              }}
             />
           ))}
         </div>
@@ -243,6 +257,7 @@ export function Pricing() {
         open={formOpen}
         onClose={() => setFormOpen(false)}
         transitiveSearchParams={lp1Form.transitiveSearchParams}
+        extraParams={extraParams}
       />
     </section>
   );

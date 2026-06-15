@@ -11,6 +11,12 @@ export const lp1Form = {
    * Params da URL que o YayForms repassa ao form (e, por consequência, ao
    * Datacrazy) via `data-yf-transitive-search-params`. Cobre o requisito de
    * rastreamento UTM/SCK/SRC do desafio.
+   *
+   * `ingresso` é específico da LP1: não vem da URL de origem, é injetado por nós
+   * na URL no momento em que o card de ingresso é clicado (ver `Pricing` →
+   * `YayFormsModal` com `extraParams`), carregando a categoria escolhida
+   * (`backstage` | `vip` | `start`). Pra chegar ao lead, o form no YayForms
+   * precisa ter um campo oculto chamado `ingresso` mapeado no Datacrazy.
    */
   transitiveSearchParams: [
     "utm_source",
@@ -20,5 +26,6 @@ export const lp1Form = {
     "utm_term",
     "sck",
     "src",
+    "ingresso",
   ],
 } as const;
