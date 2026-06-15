@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { loadYayFormsEmbed } from "./yayformsEmbed";
@@ -51,6 +51,14 @@ type YayFormsModalProps = {
    * em `transitiveSearchParams` pra o YayForms repassá-las.
    */
   extraParams?: Record<string, string>;
+  /**
+   * Chamado quando o usuário ENVIA o form. Detectado pela mensagem `form-submit`
+   * que o iframe do YayForms posta pra cá via `postMessage`. Recebe o `data` cru
+   * da mensagem (normalmente só identificadores — `responseId`/`formId` —, não os
+   * valores preenchidos; o PII completo chega pelo webhook server-side). Use, por
+   * ex., pra redirecionar ao checkout.
+   */
+  onSubmit?: (data?: unknown) => void;
 };
 
 export function YayFormsModal({
@@ -59,6 +67,7 @@ export function YayFormsModal({
   onClose,
   transitiveSearchParams,
   extraParams,
+  onSubmit,
 }: YayFormsModalProps) {
   // Portal só depois de montar no client (evita mismatch de SSR).
   const [mounted, setMounted] = useState(false);
@@ -111,6 +120,31 @@ export function YayFormsModal({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
+
+  // Detecta o ENVIO do form. O iframe do YayForms (origin yayforms.link) posta
+  // `{ type: "YFSubmit", ... }` pra cá via postMessage; ao receber, chamamos
+  // `onSubmit`. A ref mantém o callback mais recente sem re-assinar o listener.
+  const onSubmitRef = useRef(onSubmit);
+  useEffect(() => {
+    onSubmitRef.current = onSubmit;
+  }, [onSubmit]);
+  useEffect(() => {
+    if (!open) return;
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string } | null;
+      // O iframe do YayForms posta `YFSubmit` no envio (origin yayforms.link). O
+      // `form-submit` fica como fallback (nome interno da lib, por garantia).
+      if (
+        data &&
+        typeof data === "object" &&
+        (data.type === "YFSubmit" || data.type === "form-submit")
+      ) {
+        onSubmitRef.current?.(data);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [open]);
 
   // Enquanto o modal está aberto, injeta os `extraParams` (ex.: ingresso=backstage)
   // na URL da página — preservando os params já existentes (UTMs etc.) — pra o

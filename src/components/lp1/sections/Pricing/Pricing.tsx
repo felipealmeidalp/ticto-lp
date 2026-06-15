@@ -258,6 +258,14 @@ export function Pricing() {
         onClose={() => setFormOpen(false)}
         transitiveSearchParams={lp1Form.transitiveSearchParams}
         extraParams={extraParams}
+        onSubmit={() => {
+          const ticket = tickets.find((t) => t.key === selectedTicket);
+          if (!ticket) return;
+          // Espera 2s (deixa a tela de obrigado aparecer) e manda pro checkout.
+          window.setTimeout(() => {
+            window.location.href = ticket.checkoutUrl;
+          }, 2000);
+        }}
       />
     </section>
   );

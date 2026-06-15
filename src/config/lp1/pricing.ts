@@ -37,6 +37,11 @@ export interface Ticket {
     value: string;
     installments: string;
   };
+  /**
+   * URL do checkout deste ingresso. Após o submit do form (YayForms), a LP1
+   * redireciona o usuário pra cá — ver `Pricing` → `YayFormsModal` (`onSubmit`).
+   */
+  checkoutUrl: string;
 }
 
 export const tickets: Ticket[] = [
@@ -68,6 +73,7 @@ export const tickets: Ticket[] = [
       value: "R$ 20.000,00",
       installments: "à vista ou 12x de R$ 2.008,04",
     },
+    checkoutUrl: "https://checkout.ticto.app/OFDAED9DD",
   },
   {
     key: "vip",
@@ -92,6 +98,7 @@ export const tickets: Ticket[] = [
       { text: "Credencial VIP personalizada" },
       { text: "Gravação das palestras 2025" },
     ],
+    checkoutUrl: "https://checkout.ticto.app/OF505D986",
   },
   {
     key: "start",
@@ -113,5 +120,6 @@ export const tickets: Ticket[] = [
       },
       { text: "Certificado de participação" },
     ],
+    checkoutUrl: "https://checkout.ticto.app/O9640C91E",
   },
 ];
