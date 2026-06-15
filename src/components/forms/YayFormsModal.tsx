@@ -1,0 +1,189 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+
+import { loadYayFormsEmbed } from "./yayformsEmbed";
+
+/** Duração do slide de entrada/saída — deve casar com a classe `duration-300`. */
+const SLIDE_MS = 300;
+
+/**
+ * Overlay **full-page** com o formulário do YayForms embeddado inline.
+ *
+ * Por que NÃO o popup nativo (`createPopup`) nem o fullscreen automático do
+ * widget: o YayForms só entra em fullscreen no mobile (`enableFullscreen` quando
+ * `isMobile && !isBigScreen`), com X e z-index próprios — no desktop fica inline.
+ * Esse comportamento "meio inline, meio fullscreen" é inconsistente e feio. Aqui
+ * forçamos o widget a ficar SEMPRE inline (`data-yf-inline-on-mobile`) dentro de
+ * um overlay nosso `fixed inset-0`, então a experiência é a mesma no desktop e no
+ * mobile: tela cheia, scroll travado, Esc/X pra fechar, sob nosso controle.
+ *
+ * Mecânica do embed: o `<div data-yf-widget>` é declarativo — ao abrir, chamamos
+ * `window.yf.load()`, que acha o div e injeta o iframe (ver `yayformsEmbed.ts`).
+ * Ao fechar, o overlay desmonta e o div some; na próxima abertura ele é recriado
+ * do zero, então `load()` o inicializa novamente.
+ *
+ * ⚠️ `data-yf-force-touch="true"` é essencial: ao forçar o widget a ficar inline
+ * no mobile, o `createWidget` pula o ramo que normalmente liga `forceTouch` junto
+ * com o fullscreen. Sem o `force-touch=true` na URL, o form dentro do iframe acha
+ * que está num desktop e seus botões (ex.: "Começar") não respondem ao 1º toque.
+ * Religamos o `forceTouch` explicitamente, mantendo o inline.
+ */
+type YayFormsModalProps = {
+  /** ID do widget no YayForms (ex.: "wBMNjOb"). */
+  widgetId: string;
+  /** Controla a visibilidade do overlay. */
+  open: boolean;
+  /** Chamado ao fechar (X ou Esc). */
+  onClose: () => void;
+  /**
+   * Params da URL que o YayForms repassa ao form (e ao CRM) — UTMs, sck, src.
+   * Vira o atributo `data-yf-transitive-search-params` (lista separada por vírgula).
+   */
+  transitiveSearchParams?: readonly string[];
+};
+
+export function YayFormsModal({
+  widgetId,
+  open,
+  onClose,
+  transitiveSearchParams,
+}: YayFormsModalProps) {
+  // Portal só depois de montar no client (evita mismatch de SSR).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  // Device de toque? Só nesse caso ligamos o `force-touch` do YayForms (em
+  // desktop ele renderizaria o form em modo toque, o que não queremos).
+  const [isTouch, setIsTouch] = useState(false);
+  useEffect(() => {
+    setIsTouch(window.matchMedia("(pointer: coarse)").matches);
+  }, []);
+
+  // Animação de slide: `rendered` mantém o overlay no DOM durante a SAÍDA pra a
+  // animação rodar. A entrada (slide de baixo→cima) e a saída (cima→baixo) são
+  // `@keyframes` CSS (`yf-enter`/`yf-exit`) — keyframe sempre começa do 0% no
+  // (re)mount, então não precisa "primar" frame com rAF. Ao fechar, desmontamos
+  // depois da animação (timeout = SLIDE_MS).
+  const [rendered, setRendered] = useState(false);
+  useEffect(() => {
+    if (open) {
+      setRendered(true);
+      return;
+    }
+    if (!rendered) return;
+    const timeout = setTimeout(() => setRendered(false), SLIDE_MS);
+    return () => clearTimeout(timeout);
+  }, [open, rendered]);
+
+  // Pré-carrega o script no 1º render → o 1º clique abre praticamente instantâneo.
+  useEffect(() => {
+    void loadYayFormsEmbed();
+  }, []);
+
+  // Trava o scroll do body enquanto o overlay está aberto.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
+  // Esc fecha.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
+  // Monta o widget quando o overlay JÁ ESTÁ no DOM (`rendered`), não no `open`:
+  // o `window.yf.load()` varre o DOM atrás do `[data-yf-widget]`, então o div
+  // precisa já existir. Como `rendered` vira `true` um render depois de `open`,
+  // disparar em `open` rodaria o `load()` antes do div existir (loading eterno).
+  useEffect(() => {
+    if (!rendered || !open) return;
+    let cancelled = false;
+    void loadYayFormsEmbed().then(() => {
+      if (!cancelled) window.yf?.load?.();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [rendered, open]);
+
+  if (!mounted || !rendered) return null;
+
+  return createPortal(
+    // Altura controlada por `.yf-fullpage` (100dvh) no globals.css — por isso
+    // `top-0` em vez de `inset-0` (não fixamos `bottom`, senão voltaria a 100vh).
+    // `yf-enter`/`yf-exit` (globals.css) fazem o slide (duração = SLIDE_MS).
+    <div
+      className={`yf-fullpage fixed inset-x-0 top-0 z-[120] flex flex-col bg-black ${
+        open ? "yf-enter" : "yf-exit"
+      }`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Formulário de inscrição"
+    >
+      {/* Barra superior com o botão de fechar. Fica FORA da área do iframe de
+          propósito: no mobile o iframe é uma camada de composição própria e pode
+          "vencer" o toque de um botão sobreposto (mesmo com z-index menor) — daí o
+          fechar não responder. Tirando a sobreposição, o toque nunca disputa com o
+          iframe. O `padding-top` respeita o safe-area (notch / barra do browser). */}
+      <div
+        className="flex shrink-0 justify-end px-4 pb-2"
+        style={{ paddingTop: "max(env(safe-area-inset-top), 0.75rem)" }}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Fechar formulário"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 active:bg-white/30"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
+            <path
+              d="M5 5l10 10M15 5L5 15"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+
+      {/* Área do form: o iframe ocupa todo o espaço abaixo da barra. O
+          padding-bottom respeita o safe-area (home indicator) pra o rodapé do
+          form não encostar na borda inferior. */}
+      <div
+        className="relative min-h-0 flex-1"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        {/* Spinner de fundo enquanto o iframe carrega. */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span className="h-10 w-10 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+        </div>
+
+        {/* Embed inline do YayForms. */}
+        <div
+          data-yf-widget={widgetId}
+          data-yf-inline-on-mobile="true"
+          data-yf-force-touch={isTouch ? "true" : undefined}
+          data-yf-transitive-search-params={
+            transitiveSearchParams && transitiveSearchParams.length > 0
+              ? transitiveSearchParams.join(",")
+              : undefined
+          }
+          className="absolute inset-0"
+          style={{ width: "100%", height: "100%", opacity: 100 }}
+        />
+      </div>
+    </div>,
+    document.body,
+  );
+}

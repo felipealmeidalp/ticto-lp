@@ -1,6 +1,11 @@
-import Image from "next/image";
+"use client";
 
+import Image from "next/image";
+import { useState } from "react";
+
+import { YayFormsModal } from "@/components/forms/YayFormsModal";
 import { SectionLabel } from "@/components/ui";
+import { lp1Form } from "@/config/lp1/forms";
 import { tickets, type Benefit, type Ticket } from "@/config/lp1/pricing";
 import { cn } from "@/lib/utils";
 
@@ -93,10 +98,11 @@ function BenefitItem({ benefit }: { benefit: Benefit }) {
  * (hover → fundo branco, texto neutral-900). Sem atribuição: o checkout real
  * entraria aqui.
  */
-function BuyButton() {
+function BuyButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
+      onClick={onClick}
       className="group inline-flex w-full items-center justify-center gap-2 rounded-[82.67px] bg-gradient-cta px-4 py-4 text-center font-tomato text-[15px] font-bold leading-none text-white transition-colors duration-150 hover:bg-white hover:bg-none hover:text-neutral-900 md:px-6 md:text-lg md:leading-7"
     >
       Garantir meu ingresso
@@ -123,7 +129,13 @@ function BuyButton() {
 }
 
 /** Card de um ingresso (cabeçalho + imagem + descrição + benefícios + rodapé). */
-function PricingCard({ ticket }: { ticket: Ticket }) {
+function PricingCard({
+  ticket,
+  onBuy,
+}: {
+  ticket: Ticket;
+  onBuy: () => void;
+}) {
   return (
     <div className="relative flex-1 overflow-hidden rounded-2xl border border-[#fafafa]/10 bg-[#fafafa]/5 pb-[30px]">
       {/* Cabeçalho colorido: nome + badge de lote */}
@@ -191,7 +203,7 @@ function PricingCard({ ticket }: { ticket: Ticket }) {
           </div>
         ) : null}
 
-        <BuyButton />
+        <BuyButton onClick={onBuy} />
       </div>
     </div>
   );
@@ -203,6 +215,8 @@ function PricingCard({ ticket }: { ticket: Ticket }) {
  * por baixo; `z-10` mantém o conteúdo acima dele.
  */
 export function Pricing() {
+  const [formOpen, setFormOpen] = useState(false);
+
   return (
     <section id="ingressos" className="relative z-10 py-[74px] md:pb-36">
       <div className="mx-auto flex w-full max-w-[1520px] flex-col items-center gap-16 px-6 md:px-24">
@@ -215,10 +229,21 @@ export function Pricing() {
 
         <div className="mx-auto grid w-full max-w-[1174px] grid-cols-1 items-start gap-8 md:grid-cols-3">
           {tickets.map((ticket) => (
-            <PricingCard key={ticket.key} ticket={ticket} />
+            <PricingCard
+              key={ticket.key}
+              ticket={ticket}
+              onBuy={() => setFormOpen(true)}
+            />
           ))}
         </div>
       </div>
+
+      <YayFormsModal
+        widgetId={lp1Form.yayFormsWidgetId}
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        transitiveSearchParams={lp1Form.transitiveSearchParams}
+      />
     </section>
   );
 }

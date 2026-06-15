@@ -97,3 +97,46 @@ body {
   background-color: var(--color-background);
   color: var(--color-foreground);
 }
+
+/* === Embed full-page do YayForms (formulário de captura) ===
+   O iframe injetado pelo YayForms vem com `border-radius: 8px`; sobre o fundo
+   preto do overlay isso deixaria cantinhos pretos. Zeramos pra ficar full-bleed.
+
+   A altura é `100dvh` (não `100vh`/`inset-0`): no mobile, a barra de ferramentas
+   do navegador fica por cima do fundo de um elemento `fixed bottom-0`, escondendo
+   o rodapé do form (onde fica o botão "Começar") e roubando o toque. O `dvh` usa
+   só a área REALMENTE visível, deixando o rodapé do form acessível. `vh` é o
+   fallback pra navegadores sem suporte a `dvh`. A animação de entrada/saída
+   (slide de baixo↔cima) é controlada por estado no `YayFormsModal`. */
+.yf-fullpage {
+  height: 100vh;
+  height: 100dvh;
+}
+.yf-fullpage .yf-v1-widget,
+.yf-fullpage .yf-v1-widget iframe {
+  border-radius: 0;
+}
+/* Slide de entrada (baixo→cima) e saída (cima→baixo). `both` mantém o estado
+   final de cada animação até o (des)monte. Duração casa com SLIDE_MS no TSX. */
+.yf-enter {
+  animation: yf-slide-up 0.3s ease-out both;
+}
+.yf-exit {
+  animation: yf-slide-down 0.3s ease-in both;
+}
+@keyframes yf-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes yf-slide-down {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
