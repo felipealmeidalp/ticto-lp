@@ -332,8 +332,14 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
         botões de compra dos cards de ingresso — `config/lp1/forms.ts`.
       - **LP2:** embed **inline** (`YayFormsInline`, widget `RDNrm1B`) no lugar do
         card de cadastro (`FormCard`) — `config/lp2/forms.ts`. O mock visual saiu.
-- [ ] **Configurar integração YayForms → Datacrazy e validar com submit de teste** ← FALTA.
-- [ ] Testar fluxo ponta a ponta: URL com params → submit → lead no Datacrazy com params.
+- [x] **Webhook YayForms POR LP** (`/api/webhooks/yayforms/[lp]`) + verificação da
+      assinatura HMAC (`lib/yayforms.ts`).
+- [x] **Lead scoring da LP1** (`src/lib/leadScore/` + `config/lp1/leadScore.ts`) e
+      **integração com o Datacrazy** (`src/lib/datacrazy/`: auth Firebase + client +
+      `syncLp1Lead`): no submit, cria/atualiza contato → cria negócio no stage da faixa →
+      preenche os campos adicionais (UTM/SCK/SRC + geo + respostas + ingresso). **Ver §16.**
+- [ ] **Validar com submit de teste real** (preencher as 3 envs `DATACRAZY_*` no `.env` e
+      conferir o lead/negócio + params chegando no CRM). ← falta só validar ponta a ponta.
 
 > **Sobre `lib/tracking.ts`:** o repasse de UTM/SCK/SRC ao form foi resolvido pelo
 > atributo nativo `data-yf-transitive-search-params` do YayForms (o embed lê a URL
@@ -830,3 +836,91 @@ como **array de 1 hash** (`"ct": ["<sha256>"]`). Não-hasheados: `client_ip_addr
 - **Debug — duas versões no dataLayer:** a rota devolve `user_data` (hasheado, idêntico ao
   enviado à Meta) **e** `user_data_raw` (mesmos campos normalizados **sem hash**). Os dois
   vão pro dataLayer; **só o hasheado vai pra Meta**. O `user_data_raw` é só p/ conferência.
+
+---
+
+## 16. Integração CRM (Datacrazy) + Lead Scoring — LP1 (✅ feito) e como replicar p/ LP2
+
+> Cobre os requisitos §2.3 (CRM) e §2.4 (UTM/SCK/SRC chegam ao CRM). **Implementado e
+> testado pra LP1.** A **LP2 terá um fluxo PRÓPRIO** (form e CRM diferentes) — esta
+> seção é o mapa pra replicar. Tudo é **server-side** (roda no webhook do YayForms).
+>
+> **Testes:** tudo coberto por **vitest** (instalado neste trabalho; `npm test`,
+> `vitest.config.ts` com alias `@` + stub de `server-only`). Os testes mockam `fetch`
+> e o módulo de auth — não batem na rede.
+
+### 16.1. O fluxo ponta a ponta (LP1)
+```
+submit no YayForms → webhook POST /api/webhooks/yayforms/lp1
+  → verifica assinatura HMAC (§ já existente, lib/yayforms.ts)
+  → extractLp1Lead(payload)      [respostas + identidade + UTM/SCK/SRC + geo]
+  → scoreLp1Lead(lead)           [score 0–100 + faixa]  (ver docs/gameficacao-lp1.md)
+  → findOrCreateLead(contato)    [dedupe por e-mail]
+  → createBusiness(stage da faixa)
+  → atualiza ~14 campos adicionais do negócio, UM A UM, com espaçamento (350ms)
+  → responde 200 SEMPRE (mesmo em erro: evita reenvio que duplicaria negócio)
+```
+
+### 16.2. Onde mora cada coisa
+- **`src/lib/leadScore/`** — pontuação (genérico-ish, mas hoje calibrado p/ a LP1):
+  - `types.ts` — `Lp1Lead`, `LeadScoreResult`, `Faixa` (`super-quente|quente|morno|frio`),
+    tipos do payload do YayForms (`YayFormsPayload/Response/Answer/Geolocation`).
+  - `extract.ts` — `extractLp1Lead(payload)`: acha as perguntas pelo `fieldTitle`
+    (normalizado, tolerante a acento/caixa), lê `content` (string **ou** array→1º item),
+    pega `hiddenFields.ingresso`, `tracking.utm_*`, `hiddenFields.sck/src`, e a geo de
+    `response.geolocation` (`city`/`state`/`country_name`).
+  - `score.ts` — `scoreLp1Lead(lead)`: modelo **puramente aditivo**
+    (faturamento + momento + ingresso + objetivo). Casa a resposta crua contra as
+    tabelas por texto normalizado; objetivo sem match = "Outra" (0 pts + guarda
+    `objetivoOutro`). Deriva `faixa` + `classificacao` (tag).
+  - `text.ts` — `normalizeText` compartilhada (NFD + `\p{Diacritic}` + lower + trim).
+  - `config/lp1/leadScore.ts` — **TABELAS** (pontos por resposta P1–P4 + faixas).
+    Fonte: `docs/gameficacao-lp1.md`.
+- **`src/lib/datacrazy/`** — client do CRM (genérico, reusável pela LP2):
+  - `auth.ts` — **a auth do Datacrazy NÃO é Bearer estático**: é Firebase Identity
+    Toolkit. `getDatacrazyToken()` faz sign-in (e-mail/senha → `idToken`, expira ~1h),
+    **cacheia em memória** (margem 60s) e renova. `clearDatacrazyToken()` invalida.
+  - `client.ts` — `findLeadByEmail` (filtra e-mail EXATO, a busca é fuzzy), `createLead`,
+    `findOrCreateLead`, `createBusiness`, `updateBusinessField`. Todo request passa por
+    `datacrazyFetch` que injeta o Bearer e, **em 401, regenera o token e tenta 1×**.
+  - `syncLp1Lead` (`syncLp1.ts`) — **a orquestração ESPECÍFICA da LP1** (extract → score →
+    contato → negócio → campos com espaçamento). É **isto** que a LP2 vai espelhar.
+  - `config/lp1/datacrazy.ts` — **IDs do tenant**: `STAGE_BY_FAIXA` (stage por faixa) e
+    `BUSINESS_FIELD_IDS` (id de cada campo adicional do negócio).
+- **`src/app/api/webhooks/yayforms/[lp]/route.ts`** — só a LP1 chama `syncLp1Lead`;
+  `maxDuration = 60` (os ~14 updates com espaçamento passam dos 10s default).
+
+### 16.3. Envs (SEGREDOS — sem `NEXT_PUBLIC`; `.env.example` atualizado)
+- `DATACRAZY_EMAIL`, `DATACRAZY_PASSWORD` — login do CRM.
+- `DATACRAZY_AUTH_KEY` — API key do Identity Toolkit (param `key` do sign-in do Firebase).
+- `DATACRAZY_API_URL` — **opcional**, override do base (default `https://crm.g1.datacrazy.io/api/crm`).
+- `auth.ts` **nunca loga** o corpo da request (tem a senha).
+
+### 16.4. Mapeamento dos campos no Datacrazy (LP1)
+- **Contato (`/leads`):** `name`, `email`, `phone`, `tags`.
+- **Negócio (`/businesses`):** `{ stageId, leadId }`. O `stageId` sai de `STAGE_BY_FAIXA[faixa]`.
+- **Campos adicionais (`POST /additional-fields/business/:dealId/:fieldId` body `{value}`):**
+  utm_* / sck / src; Cidade/Estado/País (do geo); faturamento/momento/objetivo (respostas
+  cruas); "Ingresso de Interesse" (hidden). **Pula campo vazio**; um campo que falha é
+  best-effort (não derruba o negócio). **"Já vende online?" é EXCLUSIVO da LP2** (não entra na LP1).
+- ⚠️ **A API do Datacrazy não é oficial** (IDs capturados via DevTools). Por isso o
+  **espaçamento** entre requests e o cuidado de não martelar. Se o pipeline/campos forem
+  recriados, **os IDs mudam** → reextrair e atualizar `config/lp1/datacrazy.ts`.
+
+### 16.5. Receita pra replicar na LP2
+1. **Reusa direto** (sem mudar): `src/lib/datacrazy/{auth,client}.ts` e `config/lp2/...`.
+2. **Define o scoring da LP2** (se houver): tabelas em `config/lp2/leadScore.ts` + um
+   `extract`/`score` próprios — OU, se a LP2 não tiver scoring, pula essa parte.
+3. **Cria `config/lp2/datacrazy.ts`** com os IDs do pipeline/campos da LP2 (o form da LP2
+   tem **"Já vende online?"** e provavelmente NÃO tem ingresso/faturamento da LP1).
+4. **Cria `syncLp2Lead(payload)`** em `src/lib/datacrazy/syncLp2.ts` espelhando o
+   `syncLp1Lead` (mapeando os campos da LP2). Mantém o **espaçamento** e o **200-sempre**.
+5. **Liga no webhook:** no `route.ts`, trocar o `if (lp === "lp1")` por um branch
+   `else if (lp === "lp2") syncLp2Lead(...)`.
+6. **Testa** com vitest espelhando `syncLp1.test.ts` (mockando `fetch` + `./auth`).
+
+### 16.6. Decisões pendentes (registrar quando o Felipe confirmar)
+- **Estado** → hoje vai o nome completo (`geolocation.state`, ex.: "Rio Grande do Sul");
+  alternativa: UF (`geolocation.region`, ex.: "RS").
+- **País** → hoje vai `country_name` ("Brazil", em inglês); alternativa: `country_code` ("BR").
+- **Score numérico** não é gravado (não há campo no CRM) — a qualificação fica **só no stage**.
