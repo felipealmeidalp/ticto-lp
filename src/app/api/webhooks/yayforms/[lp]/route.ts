@@ -3,9 +3,15 @@ import {
   computeYayFormsSignature,
   verifyYayFormsSignature,
 } from "@/lib/yayforms";
+import { syncLp1Lead } from "@/lib/datacrazy";
+import type { YayFormsPayload } from "@/lib/leadScore/types";
 
-// crypto (HMAC) + o futuro push pro Datacrazy precisam do runtime Node, não Edge.
+// crypto (HMAC) + o push pro Datacrazy precisam do runtime Node, não Edge.
 export const runtime = "nodejs";
+
+// O sync da LP1 cria contato + negócio e preenche ~14 campos um a um (com
+// espaçamento) — pode passar dos 10s default. Damos folga (Vercel: até 60s).
+export const maxDuration = 60;
 
 /**
  * Webhook do YayForms POR LANDING PAGE.
@@ -83,7 +89,19 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
 
   console.info(`[yayforms webhook] lp=${lp} recebido`, payload);
 
-  // TODO: 1) verificar HMAC · 2) mapear campos · 3) subir o lead pro Datacrazy (por `lp`).
+  // LP1: extrai → pontua → cria contato + negócio no stage da faixa → preenche
+  // os campos adicionais. A LP2 terá um fluxo próprio (ainda não implementado).
+  if (lp === "lp1") {
+    try {
+      const result = await syncLp1Lead(payload as YayFormsPayload);
+      console.info(`[yayforms webhook] lp1 sincronizado no Datacrazy`, result);
+    } catch (err) {
+      // Não propaga: se respondêssemos !=200, o YayForms reenviaria e criaria
+      // negócios duplicados (o contato é deduplicado, o negócio não). Logamos e
+      // seguimos — o erro fica registrado pra reprocessar manualmente se preciso.
+      console.error(`[yayforms webhook] lp1 falhou ao sincronizar`, err);
+    }
+  }
 
   // Responde 200 rápido: webhooks reenviam em caso de erro/timeout.
   return NextResponse.json({ ok: true, lp });
