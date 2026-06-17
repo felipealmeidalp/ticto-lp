@@ -140,3 +140,19 @@ body {
     transform: translateY(100%);
   }
 }
+
+/* === Toast da LP2-1 (formulário nativo) ===
+   Entrada do toast: sobe um pouco + faz fade-in. */
+.lp2-1-toast-in {
+  animation: lp2-1-toast-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes lp2-1-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
