@@ -87,8 +87,6 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ ok: false, error: "invalid JSON" }, { status: 400 });
   }
 
-  console.info(`[yayforms webhook] lp=${lp} recebido`, payload);
-
   // Sincroniza com o Datacrazy conforme a LP de origem. Cada LP tem seu fluxo:
   //  - LP1: extrai → pontua (lead scoring) → cria contato + negócio no stage da
   //    faixa → preenche os campos adicionais.
