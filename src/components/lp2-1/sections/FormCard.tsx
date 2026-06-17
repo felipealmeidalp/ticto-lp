@@ -4,6 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { lp2_1Form } from "@/config/lp2-1/form";
 import { Toast, type ToastVariant } from "@/components/lp2-1/ui/Toast";
+import { trackMetaEvent } from "@/tracking/trackMetaEvent";
 
 /** Params da URL repassados ao CRM (rastreamento UTM/SCK/SRC do desafio). */
 const TRACKING_PARAMS = [
@@ -26,7 +27,9 @@ type ToastState = { variant: ToastVariant; title: string; message: string };
  *
  * Interações: máscara dinâmica de CPF/CNPJ, validação de e-mail e submit com
  * loading. No submit, POST em `/api/lp2-1/lead` com os campos + UTM/SCK/SRC
- * (lidos da URL) → mesmo fluxo do CRM da LP2. Ao concluir, zera os campos e
+ * (lidos da URL) → mesmo fluxo do CRM da LP2. Em seguida dispara o evento `Lead`
+ * da Meta (`trackMetaEvent`) com nome/e-mail/telefone — hasheados em SHA-256 no
+ * server (CAPI) e empurrados no dataLayer pro GTM. Ao concluir, zera os campos e
  * abre um toast on-brand.
  */
 export function FormCard({ className }: { className?: string }) {
@@ -75,6 +78,15 @@ export function FormCard({ className }: { className?: string }) {
         body: JSON.stringify(body),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      // Evento Lead da Meta: browser (Pixel via GTM) + CAPI server-side com o
+      // MESMO event_id (dedupe). O /api/meta normaliza + HASHEIA (SHA-256) nome/
+      // e-mail/telefone + geo. Dispara em paralelo (não bloqueia o toast).
+      void trackMetaEvent("Lead", {
+        fullName: String(data.get("nome") ?? ""),
+        email: String(data.get("email") ?? ""),
+        phone: String(data.get("celular") ?? ""),
+      });
 
       // Sucesso: zera os campos (controlados + nativos) e abre o toast.
       form.reset();

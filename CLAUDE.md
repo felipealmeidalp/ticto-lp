@@ -1014,3 +1014,14 @@ e mesmos campos personalizados** da LP2 (§16.7).
 - `src/app/api/lp2-1/lead/route.ts` (`POST`, `runtime=nodejs`, `maxDuration=60`) — monta o
   `Lp2Lead` (form + UTMs do corpo + geo dos headers) e chama `syncLp2LeadData`.
 - `public/images/lp2-1/` — SVGs do Figma do form (`shield-secure.svg`, `select-chevron.svg`).
+
+**Evento `Lead` da Meta (Fase 3, fechado na LP2-1):** no submit, **depois** do CRM, o
+`FormCard` chama `trackMetaEvent("Lead", { fullName, email, phone })` (§15). Isso dispara
+o evento por **dois caminhos com o mesmo `event_id`** (dedupe): **CAPI server-side**
+(`/api/meta` **normaliza + hasheia em SHA-256** nome/e-mail/telefone + geo dos headers) e
+**browser** (push do evento custom `Lead` + `user_data` hasheado no **dataLayer**, pro GTM
+acionar o Pixel). É a **vantagem da LP2-1 sobre a LP2**: como o form é nosso, dá pra mandar
+o **Advanced Matching com PII** (nome/e-mail/telefone) no Lead — no embed do YayForms o
+`event_id` vive dentro do iframe e não dá pra compartilhar (por isso lá só há o Pixel
+nativo, sem CAPI própria — §webhook). Falta só, no **GTM**, criar o acionador Custom Event
+`Lead` + a tag de conversão lendo `event_id`/`user_data` do dataLayer.
