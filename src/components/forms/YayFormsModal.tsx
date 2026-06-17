@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { useIsClient, useIsTouch } from "@/lib/hooks";
+
 import { loadYayFormsEmbed } from "./yayformsEmbed";
 
 /** Duração do slide de entrada/saída — deve casar com a classe `duration-300`. */
@@ -70,28 +72,23 @@ export function YayFormsModal({
   onSubmit,
 }: YayFormsModalProps) {
   // Portal só depois de montar no client (evita mismatch de SSR).
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsClient();
 
   // Device de toque? Só nesse caso ligamos o `force-touch` do YayForms (em
   // desktop ele renderizaria o form em modo toque, o que não queremos).
-  const [isTouch, setIsTouch] = useState(false);
-  useEffect(() => {
-    setIsTouch(window.matchMedia("(pointer: coarse)").matches);
-  }, []);
+  const isTouch = useIsTouch();
 
   // Animação de slide: `rendered` mantém o overlay no DOM durante a SAÍDA pra a
   // animação rodar. A entrada (slide de baixo→cima) e a saída (cima→baixo) são
   // `@keyframes` CSS (`yf-enter`/`yf-exit`) — keyframe sempre começa do 0% no
-  // (re)mount, então não precisa "primar" frame com rAF. Ao fechar, desmontamos
-  // depois da animação (timeout = SLIDE_MS).
+  // (re)mount, então não precisa "primar" frame com rAF.
   const [rendered, setRendered] = useState(false);
+  // Ao ABRIR, monta imediatamente: `setState` durante o render é o padrão
+  // suportado pelo React p/ derivar estado de uma prop (sem o efeito que dispara
+  // re-render em cascata). Ao FECHAR, o efeito abaixo desmonta após a animação.
+  if (open && !rendered) setRendered(true);
   useEffect(() => {
-    if (open) {
-      setRendered(true);
-      return;
-    }
-    if (!rendered) return;
+    if (open || !rendered) return;
     const timeout = setTimeout(() => setRendered(false), SLIDE_MS);
     return () => clearTimeout(timeout);
   }, [open, rendered]);

@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+
+import { useIsTouch } from "@/lib/hooks";
 
 import { loadYayFormsEmbed } from "./yayformsEmbed";
 
@@ -42,10 +44,7 @@ export function YayFormsInline({
 }: YayFormsInlineProps) {
   // Device de toque? Só nesse caso ligamos o `force-touch` do YayForms (em
   // desktop ele renderizaria o form em modo toque, o que não queremos).
-  const [isTouch, setIsTouch] = useState(false);
-  useEffect(() => {
-    setIsTouch(window.matchMedia("(pointer: coarse)").matches);
-  }, []);
+  const isTouch = useIsTouch();
 
   // Carrega o script e inicializa o widget assim que o div já está no DOM.
   useEffect(() => {
