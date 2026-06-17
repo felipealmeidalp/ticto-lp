@@ -309,7 +309,7 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
 ## 10. Roteiro de execução (passo a passo)
 
 ### Fase 0 — Setup e fundação
-- [ ] Criar contas: YayForms, Datacrazy, Vercel.
+- [x] Criar contas: YayForms, Datacrazy, Vercel.
 - [x] Inicializar Next.js + TypeScript + Tailwind.
 - [ ] Configurar repositório GitHub público.
 - [x] Configurar fontes (Tomato Grotesk + Space Grotesk) e tokens no `@theme`.
@@ -338,8 +338,13 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
       **integração com o Datacrazy** (`src/lib/datacrazy/`: auth Firebase + client +
       `syncLp1Lead`): no submit, cria/atualiza contato → cria negócio no stage da faixa →
       preenche os campos adicionais (UTM/SCK/SRC + geo + respostas + ingresso). **Ver §16.**
-- [ ] **Validar com submit de teste real** (preencher as 3 envs `DATACRAZY_*` no `.env` e
-      conferir o lead/negócio + params chegando no CRM). ← falta só validar ponta a ponta.
+- [x] **Integração da LP2 com o Datacrazy** (`src/lib/leadLp2/` + `config/lp2/datacrazy.ts` +
+      `syncLp2Lead`): espelha a LP1, mas **sem scoring** — qualificação **binária** pela
+      pergunta "Já vende online?" (Sim → qualificado; Ainda Não → desqualificado), em
+      **pipeline próprio**, com os campos "Já vende online?" e "CPF/CNPJ". **Ver §16.6/§16.7.**
+- [x] **Validado com submit de teste real** (LP2): lead/negócio + params chegando no CRM
+      no stage certo. No teste pegamos o **gotcha do `findByTitle`** (campos de título do
+      form sem resposta sequestravam o match) — corrigido (§16.7).
 
 > **Sobre `lib/tracking.ts`:** o repasse de UTM/SCK/SRC ao form foi resolvido pelo
 > atributo nativo `data-yf-transitive-search-params` do YayForms (o embed lê a URL
@@ -448,11 +453,16 @@ accordion Radix) → WhatsApp CTA → Footer. + Botão WhatsApp flutuante fixo.
     cards de ingresso.
   - **LP2** → embed **inline** (`YayFormsInline`, widget `RDNrm1B`) no lugar do
     `FormCard` (o mock visual saiu). Componente irmão do modal, em `components/forms/`.
-- **➡️ Fase atual = FASE 2 — falta SÓ a Integração CRM (Datacrazy):** configurar a
-  integração YayForms → Datacrazy e validar com um submit de teste que o lead **e os
-  params** (utm_*/sck/src) chegam ao CRM (ponta a ponta). Ver §2.3 e Fase 2 do §10.
-  **Em paralelo, FASE 3 já iniciada** (client-side + CAPI prontos, ver §15); falta o
-  evento `Lead` no submit. Depois Fase 4 (deploy Vercel + README + vídeo).
+- **✅ Integração CRM (Datacrazy) concluída e VALIDADA nas DUAS LPs (FASE 2 fechada):**
+  no submit, o webhook do YayForms cria/atualiza o contato + negócio no stage da
+  qualificação e preenche os campos adicionais (UTM/SCK/SRC + geo + respostas) no CRM.
+  - **LP1** → lead scoring 0–100 → faixa → stage (`src/lib/leadScore/` + `syncLp1Lead`).
+  - **LP2** → qualificação binária "Já vende online?" → stage no pipeline próprio
+    (`src/lib/leadLp2/` + `syncLp2Lead`), com os campos "Já vende online?" e "CPF/CNPJ".
+  Arquitetura/IDs/mapeamento no **§16**. Cobertura **vitest** (48 testes).
+- **➡️ Próximo = FASE 4 (deploy Vercel + README + vídeo) e o resto da FASE 3:** falta
+  só chamar `trackMetaEvent("Lead", ...)` no submit + a tag de conversão `Lead` no GTM
+  (ver §15) e repassar os UTM/SCK/SRC aos eventos da Meta.
 
 ### Convenções firmadas (REUSAR nas próximas seções)
 - **Botões CTA (3 tipos, NÃO confundir):**
@@ -839,15 +849,18 @@ como **array de 1 hash** (`"ct": ["<sha256>"]`). Não-hasheados: `client_ip_addr
 
 ---
 
-## 16. Integração CRM (Datacrazy) + Lead Scoring — LP1 (✅ feito) e como replicar p/ LP2
+## 16. Integração CRM (Datacrazy) — LP1 (lead scoring) e LP2 (qualificação binária) ✅
 
 > Cobre os requisitos §2.3 (CRM) e §2.4 (UTM/SCK/SRC chegam ao CRM). **Implementado e
-> testado pra LP1.** A **LP2 terá um fluxo PRÓPRIO** (form e CRM diferentes) — esta
-> seção é o mapa pra replicar. Tudo é **server-side** (roda no webhook do YayForms).
+> testado para as DUAS LPs.** Cada LP tem fluxo próprio (form, pipeline e regra de
+> qualificação diferentes), mas **compartilham o mesmo client + auth** do Datacrazy.
+> Tudo é **server-side** (roda no webhook do YayForms).
+>  - **LP1** → lead **scoring** 0–100 → faixa → stage (ver §16.1).
+>  - **LP2** → qualificação **binária** ("Já vende online?" Sim/Não) → stage (ver §16.7).
 >
 > **Testes:** tudo coberto por **vitest** (instalado neste trabalho; `npm test`,
 > `vitest.config.ts` com alias `@` + stub de `server-only`). Os testes mockam `fetch`
-> e o módulo de auth — não batem na rede.
+> e o módulo de auth — não batem na rede. **47 testes** (LP1 + LP2).
 
 ### 16.1. O fluxo ponta a ponta (LP1)
 ```
@@ -884,11 +897,21 @@ submit no YayForms → webhook POST /api/webhooks/yayforms/lp1
     `findOrCreateLead`, `createBusiness`, `updateBusinessField`. Todo request passa por
     `datacrazyFetch` que injeta o Bearer e, **em 401, regenera o token e tenta 1×**.
   - `syncLp1Lead` (`syncLp1.ts`) — **a orquestração ESPECÍFICA da LP1** (extract → score →
-    contato → negócio → campos com espaçamento). É **isto** que a LP2 vai espelhar.
-  - `config/lp1/datacrazy.ts` — **IDs do tenant**: `STAGE_BY_FAIXA` (stage por faixa) e
+    contato → negócio → campos com espaçamento).
+  - `syncLp2Lead` (`syncLp2.ts`) — **a orquestração ESPECÍFICA da LP2** (extract → qualifica →
+    contato → negócio → campos com espaçamento). Espelha o `syncLp1`, sem scoring. Ver §16.7.
+  - `config/lp1/datacrazy.ts` — **IDs do tenant (LP1)**: `STAGE_BY_FAIXA` (stage por faixa) e
     `BUSINESS_FIELD_IDS` (id de cada campo adicional do negócio).
-- **`src/app/api/webhooks/yayforms/[lp]/route.ts`** — só a LP1 chama `syncLp1Lead`;
-  `maxDuration = 60` (os ~14 updates com espaçamento passam dos 10s default).
+  - `config/lp2/datacrazy.ts` — **IDs do tenant (LP2)**: `PIPELINE_ID`, `STAGE_BY_QUALIFICACAO`
+    (qualificado/desqualificado) e `BUSINESS_FIELD_IDS` (UTM/sck/src/geo iguais aos da LP1 +
+    os próprios "Já vende online?" e "CPF/CNPJ").
+- **`src/lib/leadLp2/`** — extração + qualificação da LP2 (espelha o `leadScore`, sem score):
+  - `types.ts` — `Lp2Lead`, `QualificacaoLp2` (`qualificado|desqualificado`).
+  - `extract.ts` — `extractLp2Lead(payload)` (identidade + CPF/CNPJ + "Já vende online?" +
+    UTM/sck/src + geo) e `qualifyLp2Lead(lead)` (Sim → qualificado; resto → desqualificado).
+    Reusa `normalizeText` + os tipos de payload do `leadScore`.
+- **`src/app/api/webhooks/yayforms/[lp]/route.ts`** — roteia por LP: `lp1`→`syncLp1Lead`,
+  `lp2`→`syncLp2Lead`. `maxDuration = 60` (os updates com espaçamento passam dos 10s default).
 
 ### 16.3. Envs (SEGREDOS — sem `NEXT_PUBLIC`; `.env.example` atualizado)
 - `DATACRAZY_EMAIL`, `DATACRAZY_PASSWORD` — login do CRM.
@@ -907,20 +930,35 @@ submit no YayForms → webhook POST /api/webhooks/yayforms/lp1
   **espaçamento** entre requests e o cuidado de não martelar. Se o pipeline/campos forem
   recriados, **os IDs mudam** → reextrair e atualizar `config/lp1/datacrazy.ts`.
 
-### 16.5. Receita pra replicar na LP2
-1. **Reusa direto** (sem mudar): `src/lib/datacrazy/{auth,client}.ts` e `config/lp2/...`.
-2. **Define o scoring da LP2** (se houver): tabelas em `config/lp2/leadScore.ts` + um
-   `extract`/`score` próprios — OU, se a LP2 não tiver scoring, pula essa parte.
-3. **Cria `config/lp2/datacrazy.ts`** com os IDs do pipeline/campos da LP2 (o form da LP2
-   tem **"Já vende online?"** e provavelmente NÃO tem ingresso/faturamento da LP1).
-4. **Cria `syncLp2Lead(payload)`** em `src/lib/datacrazy/syncLp2.ts` espelhando o
-   `syncLp1Lead` (mapeando os campos da LP2). Mantém o **espaçamento** e o **200-sempre**.
-5. **Liga no webhook:** no `route.ts`, trocar o `if (lp === "lp1")` por um branch
-   `else if (lp === "lp2") syncLp2Lead(...)`.
-6. **Testa** com vitest espelhando `syncLp1.test.ts` (mockando `fetch` + `./auth`).
-
-### 16.6. Decisões pendentes (registrar quando o Felipe confirmar)
+### 16.5. Decisões pendentes (registrar quando o Felipe confirmar) — vale p/ LP1 e LP2
 - **Estado** → hoje vai o nome completo (`geolocation.state`, ex.: "Rio Grande do Sul");
   alternativa: UF (`geolocation.region`, ex.: "RS").
 - **País** → hoje vai `country_name` ("Brazil", em inglês); alternativa: `country_code` ("BR").
-- **Score numérico** não é gravado (não há campo no CRM) — a qualificação fica **só no stage**.
+- **Score numérico** (LP1) não é gravado (não há campo no CRM) — a qualificação fica **só no stage**.
+
+### 16.6. Como foi feita a replicação na LP2 (✅ feito)
+Seguiu a receita "espelhar a LP1, trocando só o que muda". O **client + auth** (`auth.ts`,
+`client.ts`) foram **reusados sem mudança**. O que é específico da LP2:
+1. `src/lib/leadLp2/` (types + extract) — **sem scoring**: a qualificação é binária.
+2. `config/lp2/datacrazy.ts` — pipeline + stages + IDs dos campos.
+3. `src/lib/datacrazy/syncLp2.ts` — orquestração espelhando `syncLp1` (mesmo **espaçamento**
+   de 350ms e **200-sempre** no webhook).
+4. `route.ts` — branch `lp2`→`syncLp2Lead`.
+5. Testes vitest (`leadLp2/extract.test.ts` + `datacrazy/syncLp2.test.ts`).
+
+### 16.7. Mapeamento da LP2 (o que difere da LP1)
+- **Fluxo:** `extractLp2Lead` → `qualifyLp2Lead` → `findOrCreateLead` → `createBusiness(stage da
+  qualificação)` → preenche **12 campos adicionais** com espaçamento → 200 sempre.
+- **Qualificação (binária, sem score):** pergunta **"Já vende online?"** (opções **"Sim"** e
+  **"Ainda Não"**) → `Sim` = **qualificado**; qualquer outra (`Ainda Não`/vazio) = **desqualificado**
+  (whitelist do "Sim", conservador). Define o stage no pipeline da LP2 (`PIPELINE_ID = 94a4a373-…`):
+  qualificado `88c8779f-…`, desqualificado `a7f4b4dc-…`. O campo grava o valor cru ("Sim"/"Ainda Não").
+- **Campos adicionais:** UTM_* / sck / src / cidade / estado / país → **mesmos IDs da LP1**
+  (campos globais do CRM). **NÃO** tem faturamento/momento/objetivo/ingresso. **TEM** dois
+  campos próprios: **"Já vende online?"** (`814da616-…`) e **"CPF/CNPJ"** (`f526f84d-…`).
+- ⚠️ **Títulos das perguntas casados por substring tolerante** (`nome`/`cpf`/`mail`/`celular`/
+  `vende`). Títulos reais do form: "Qual seu nome completo?", "Qual seu CPF/CNPJ?", "Qual seu
+  melhor e-mail?", "Qual seu celular?", "Já vende online?". ⚠️ O telefone é **"celular"** (não
+  "telefone"). Se a redação mudar, ajustar os termos em `leadLp2/extract.ts` (`findByTitle`).
+- ⚠️ **A API do Datacrazy não é oficial** (IDs via DevTools) → espaçamento entre requests; se o
+  pipeline/campos forem recriados, os IDs mudam → reextrair e atualizar `config/lp2/datacrazy.ts`.
