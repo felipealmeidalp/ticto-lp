@@ -8,6 +8,8 @@ export {
 export { getDatacrazyToken, clearDatacrazyToken } from "./auth";
 export { syncLp1Lead } from "./syncLp1";
 export type { SyncLp1Options, SyncLp1Result } from "./syncLp1";
+export { syncLp2Lead } from "./syncLp2";
+export type { SyncLp2Options, SyncLp2Result } from "./syncLp2";
 export type {
   DatacrazyLead,
   DatacrazyAddress,

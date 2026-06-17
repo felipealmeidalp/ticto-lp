@@ -3,7 +3,7 @@ import {
   computeYayFormsSignature,
   verifyYayFormsSignature,
 } from "@/lib/yayforms";
-import { syncLp1Lead } from "@/lib/datacrazy";
+import { syncLp1Lead, syncLp2Lead } from "@/lib/datacrazy";
 import type { YayFormsPayload } from "@/lib/leadScore/types";
 
 // crypto (HMAC) + o push pro Datacrazy precisam do runtime Node, não Edge.
@@ -89,18 +89,24 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
 
   console.info(`[yayforms webhook] lp=${lp} recebido`, payload);
 
-  // LP1: extrai → pontua → cria contato + negócio no stage da faixa → preenche
-  // os campos adicionais. A LP2 terá um fluxo próprio (ainda não implementado).
-  if (lp === "lp1") {
-    try {
+  // Sincroniza com o Datacrazy conforme a LP de origem. Cada LP tem seu fluxo:
+  //  - LP1: extrai → pontua (lead scoring) → cria contato + negócio no stage da
+  //    faixa → preenche os campos adicionais.
+  //  - LP2: extrai → qualifica (binária: "Já vende online?") → cria contato +
+  //    negócio no stage da qualificação → preenche os campos adicionais.
+  // Em erro NÃO propagamos: se respondêssemos !=200, o YayForms reenviaria e
+  // criaria negócios duplicados (o contato é deduplicado, o negócio não). Logamos
+  // e seguimos — o erro fica registrado pra reprocessar manualmente se preciso.
+  try {
+    if (lp === "lp1") {
       const result = await syncLp1Lead(payload as YayFormsPayload);
       console.info(`[yayforms webhook] lp1 sincronizado no Datacrazy`, result);
-    } catch (err) {
-      // Não propaga: se respondêssemos !=200, o YayForms reenviaria e criaria
-      // negócios duplicados (o contato é deduplicado, o negócio não). Logamos e
-      // seguimos — o erro fica registrado pra reprocessar manualmente se preciso.
-      console.error(`[yayforms webhook] lp1 falhou ao sincronizar`, err);
+    } else if (lp === "lp2") {
+      const result = await syncLp2Lead(payload as YayFormsPayload);
+      console.info(`[yayforms webhook] lp2 sincronizado no Datacrazy`, result);
     }
+  } catch (err) {
+    console.error(`[yayforms webhook] ${lp} falhou ao sincronizar`, err);
   }
 
   // Responde 200 rápido: webhooks reenviam em caso de erro/timeout.
