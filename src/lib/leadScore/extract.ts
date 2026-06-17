@@ -18,7 +18,13 @@ function firstContent(content: YayFormsAnswer["content"]): string | null {
   return null;
 }
 
-/** Acha a resposta cujo título normalizado contém TODOS os termos dados. */
+/**
+ * Acha a resposta cujo título normalizado contém TODOS os termos dados.
+ *
+ * ⚠️ Pula campos SEM resposta (`content` vazio): o form do YayForms inclui campos
+ * de título/descrição (content null) que, casados por substring, sequestrariam o
+ * match. Só um campo com resposta de fato conta.
+ */
 function findByTitle(
   answers: Record<string, YayFormsAnswer>,
   ...terms: string[]
@@ -26,7 +32,9 @@ function findByTitle(
   const wanted = terms.map(normalizeText);
   for (const a of Object.values(answers)) {
     const t = normalizeText(a.fieldTitle ?? "");
-    if (wanted.every((w) => t.includes(w))) return firstContent(a.content);
+    if (!wanted.every((w) => t.includes(w))) continue;
+    const value = firstContent(a.content);
+    if (value != null && value.trim() !== "") return value;
   }
   return null;
 }
