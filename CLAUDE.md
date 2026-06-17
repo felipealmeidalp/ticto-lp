@@ -962,3 +962,55 @@ Seguiu a receita "espelhar a LP1, trocando só o que muda". O **client + auth** 
   "telefone"). Se a redação mudar, ajustar os termos em `leadLp2/extract.ts` (`findByTitle`).
 - ⚠️ **A API do Datacrazy não é oficial** (IDs via DevTools) → espaçamento entre requests; se o
   pipeline/campos forem recriados, os IDs mudam → reextrair e atualizar `config/lp2/datacrazy.ts`.
+
+### 16.8. LP2-1 — variante da LP2 com formulário NATIVO (sem YayForms)
+
+**Por que existe:** a LP2-1 (`/lp2-1`) é uma **variante da LP2** que troca o embed do
+YayForms por um **formulário nativo em React/Next**, integrando **direto** com o
+Datacrazy (sem intermediário). Serve pra (a) **demonstrar domínio do fluxo ponta a
+ponta** — captura, validação, geo e envio ao CRM feitos por nós, sem depender de
+plataforma de form; (b) ter **controle total de UX** (máscaras, validação inline,
+loading, toast); e (c) deixar uma base pra **A/B** entre "form de plataforma" (LP2) e
+"form próprio" (LP2-1), já que o destino no CRM é o **mesmo**. O **visual do form** vem
+do Figma "LPs 2025" (node **8304-77**).
+
+**Princípio de reuso:** a LP2-1 **NÃO duplica** a integração da LP2 — ela reaproveita
+tudo. Header/Hero/Footer são reexportados da LP2 (idênticos); só o `FormCard` é novo. No
+back, o `syncLp2.ts` foi refatorado pra expor um **núcleo** `syncLp2LeadData(lead)` que
+recebe um `Lp2Lead` **já montado** (não importa a origem). O webhook da LP2 continua
+extraindo do payload do YayForms e chamando o núcleo; a LP2-1 monta o `Lp2Lead` direto
+dos dados do form e chama o **mesmo** núcleo. **Mesma pipeline, mesma qualificação binária
+e mesmos campos personalizados** da LP2 (§16.7).
+
+**O que MUDA em relação à LP2 (a fonte dos dados):**
+- **Dados do lead** → vêm direto do que o usuário preencheu (não de um payload de webhook).
+- **UTM/SCK/SRC** → lidos no client de `window.location.search` e enviados no corpo do POST.
+- **Geolocalização** → dos **headers da Vercel** (`x-vercel-ip-*`), **igual à rota da Meta**
+  (`/api/meta`), com fallback no `MOCK_GEO` fora de produção. ⚠️ Como vem da Vercel, o
+  **Estado** vai como **UF** (`SP`) e o **País** como **código** (`BR`) — diferente da LP2
+  (geo do YayForms dava nome completo: "São Paulo" / "Brazil"). Decisão registrada — se for
+  preciso bater igual à LP2, mapear UF→nome / código→português.
+- **Resposta da rota** → ao contrário do webhook (200 sempre, pra não duplicar negócio em
+  reenvio), aqui a resposta é **voltada ao usuário**: o client espera o resultado pra
+  mostrar loading e toast. Em e-mail inválido responde **400**; em falha no CRM, **502**.
+- **Sem espaçamento entre os campos:** a LP2-1 chama `syncLp2LeadData(lead, { fieldDelayMs: 0 })`
+  — as chamadas já são **sequenciais** (`await` em cada `updateBusinessField`, só vai pro
+  próximo quando o anterior conclui) e o `datacrazyFetch` reautentica + repete em 401. A LP2
+  (webhook) **fica nos 350ms** já validados.
+
+**Onde mora cada coisa:**
+- `src/app/lp2-1/page.tsx` — espelha a shell da LP2 (glows/layout), importa do barrel `lp2-1`.
+- `src/components/lp2-1/index.ts` — reexporta Header/Hero/Footer da LP2 + `FormCard` próprio.
+- `src/components/lp2-1/sections/FormCard.tsx` — **form nativo** (client). Campos: Nome,
+  CPF/CNPJ, E-mail, Celular, "Já vende online?". Interações: **máscara dinâmica de CPF/CNPJ**
+  (vira CNPJ no 12º dígito), **máscara de celular** `(DD) NNNN-NNNN` → `(DD) NNNNN-NNNN` (9º
+  dígito), **validação de e-mail** (borda vermelha + msg no blur). Estados visuais dos inputs
+  por CSS puro (`:not(:placeholder-shown)` / `:focus` / `:invalid` no select). Submit com
+  **spinner**, **reset dos campos** e **toast** on-brand.
+- `src/components/lp2-1/ui/Toast.tsx` + keyframe `lp2-1-toast-in` no `globals.css` — toast
+  fixo no rodapé, tema escuro + acento teal `#5BBED9`, auto-dismiss (4,5s) e botão de fechar
+  (variante de erro em vermelho).
+- `src/config/lp2-1/form.ts` — campos/textos do form (labels, placeholders, opções).
+- `src/app/api/lp2-1/lead/route.ts` (`POST`, `runtime=nodejs`, `maxDuration=60`) — monta o
+  `Lp2Lead` (form + UTMs do corpo + geo dos headers) e chama `syncLp2LeadData`.
+- `public/images/lp2-1/` — SVGs do Figma do form (`shield-secure.svg`, `select-chevron.svg`).
